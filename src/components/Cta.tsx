@@ -2,7 +2,7 @@ import { Reveal } from "./Reveal";
 
 export function Cta() {
   return (
-    <section className="px-6 pt-10 pb-28 md:px-[6vw]">
+    <section className="bg-bg px-6 pt-10 pb-28 md:px-[6vw]">
       <div className="relative overflow-hidden rounded-3xl bg-night px-8 py-16 text-center text-night-ink md:px-16">
         <div
           className="pointer-events-none absolute inset-0 opacity-30"

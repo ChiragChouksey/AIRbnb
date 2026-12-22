@@ -2,7 +2,7 @@ export function Hero() {
   return (
     <header id="top" className="relative flex min-h-[92vh] flex-col justify-between px-6 pt-28 pb-16 md:px-[6vw]">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-bg/80 to-transparent" />
-      <div className="animate-rise pointer-events-auto max-w-xl self-start rounded-2xl border border-ink/10 bg-bg/70 p-8 shadow-2xl backdrop-blur-md">
+      <div className="animate-rise pointer-events-auto max-w-xl self-start rounded-2xl border border-ink/15 bg-bg/85 p-8 shadow-2xl backdrop-blur-md">
         <p className="mb-3 inline-block rounded-full border border-accent/60 bg-accent/15 px-3 py-1 text-xs font-bold tracking-wide uppercase">
           Parking, peer-to-peer
         </p>
@@ -37,7 +37,8 @@ export function Hero() {
           </span>
         </div>
       </div>
-      <div className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 text-xs font-semibold tracking-widest text-ink/40 uppercase">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-bg/90 via-bg/40 to-transparent" />
+      <div className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full border border-ink/10 bg-card/85 px-4 py-2 text-xs font-bold tracking-widest text-ink/70 uppercase backdrop-blur">
         Scroll to explore ↓
       </div>
     </header>

@@ -42,7 +42,7 @@ const ITEMS = [
 
 export function Trust() {
   return (
-    <section id="trust" className="px-5 py-24 md:px-[6vw]">
+    <section id="trust" className="bg-bg px-5 py-24 md:px-[6vw]">
       <SectionHeading
         eyebrow="Trust & transparency"
         title="Built for trust, designed for the city."
@@ -60,7 +60,7 @@ export function Trust() {
                   className={`rounded-full px-2.5 py-1 text-[10px] font-extrabold tracking-wider uppercase ${
                     it.status === "live"
                       ? "bg-free/15 text-free"
-                      : "bg-ink/10 text-ink/50"
+                      : "bg-ink/10 text-ink/70"
                   }`}
                 >
                   {it.status === "live" ? "● Live in demo" : "○ Planned"}
@@ -73,7 +73,7 @@ export function Trust() {
         ))}
       </div>
       <Reveal delay={200}>
-        <p className="mx-auto mt-10 max-w-2xl text-center text-sm text-ink/50">
+        <p className="mx-auto mt-10 max-w-2xl text-center text-sm text-ink/70">
           This is a demo build: bookings are simulated locally, no payments are
           processed, and verification programmes launch with the public beta.
         </p>

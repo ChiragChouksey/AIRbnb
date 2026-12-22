@@ -9,9 +9,9 @@ const DAY = 864e5;
 function StatCard({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="rounded-2xl border border-line bg-card p-5 shadow-card">
-      <p className="text-xs font-extrabold tracking-widest text-ink/50 uppercase">{label}</p>
+      <p className="text-xs font-extrabold tracking-widest text-ink/70 uppercase">{label}</p>
       <p className="mt-2 text-3xl font-extrabold">{value}</p>
-      {hint && <p className="mt-1 text-xs text-ink/50">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-ink/70">{hint}</p>}
     </div>
   );
 }
@@ -42,7 +42,7 @@ function EarningsChart({ bookings }: { bookings: { createdAt: string; ownerPayou
       <div className="flex items-center justify-between">
         <div>
           <h3 className="font-extrabold">Earnings — last 14 days</h3>
-          <p className="text-xs text-ink/50">Owner payout after 10% commission</p>
+          <p className="text-xs text-ink/70">Owner payout after 10% commission</p>
         </div>
         <span className="rounded-full bg-accent/15 px-3 py-1 text-xs font-bold text-ink/70">
           Demo data
@@ -60,12 +60,12 @@ function EarningsChart({ bookings }: { bookings: { createdAt: string; ownerPayou
               }`}
               style={{ height: `${Math.max((d.total / max) * 100, d.total > 0 ? 6 : 3)}%` }}
             />
-            <span className="text-[9px] font-semibold text-ink/40">{d.label.split(" ")[0]}</span>
+            <span className="text-[9px] font-semibold text-ink/60">{d.label.split(" ")[0]}</span>
           </div>
         ))}
       </div>
       {!hasData && (
-        <p className="mt-3 text-center text-xs text-ink/50">
+        <p className="mt-3 text-center text-xs text-ink/70">
           No bookings yet — complete a demo reservation and it will show up here.
         </p>
       )}
@@ -75,9 +75,9 @@ function EarningsChart({ bookings }: { bookings: { createdAt: string; ownerPayou
 
 const STATUS_STYLE: Record<string, string> = {
   confirmed: "bg-blue-500/15 text-blue-600",
-  pending: "bg-amber-500/15 text-amber-600",
+  pending: "bg-amber-500/15 text-amber-700",
   completed: "bg-free/15 text-free",
-  cancelled: "bg-red-500/15 text-red-500",
+  cancelled: "bg-red-500/15 text-red-600",
 };
 
 export function OwnerDashboard() {
@@ -150,7 +150,7 @@ export function OwnerDashboard() {
           <div className="rounded-2xl border border-line bg-card p-6 shadow-card">
             <h3 className="font-extrabold">Booking requests</h3>
             {mk.bookings.length === 0 ? (
-              <p className="mt-4 text-sm text-ink/50">
+              <p className="mt-4 text-sm text-ink/70">
                 No bookings yet. Make a demo reservation from the marketplace and
                 it will appear here.
               </p>
@@ -164,7 +164,7 @@ export function OwnerDashboard() {
                         {b.status}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-ink/50">
+                    <p className="mt-1 text-xs text-ink/70">
                       {b.date} · {b.startTime}–{b.endTime} · Guest driver
                     </p>
                     <div className="mt-2 flex items-center justify-between">
@@ -181,7 +181,7 @@ export function OwnerDashboard() {
                         {b.status !== "cancelled" && b.status !== "completed" && (
                           <button
                             onClick={() => mk.cancelBooking(b.id)}
-                            className="rounded-md bg-red-500/10 px-2.5 py-1 text-[11px] font-bold text-red-500 hover:bg-red-500/20"
+                            className="rounded-md bg-red-500/10 px-2.5 py-1 text-[11px] font-bold text-red-600 hover:bg-red-500/20"
                           >
                             Decline
                           </button>
@@ -199,12 +199,12 @@ export function OwnerDashboard() {
         <div className="mt-6 rounded-2xl border border-line bg-card shadow-card">
           <div className="flex items-center justify-between border-b border-line p-6 pb-4">
             <h3 className="font-extrabold">Your listings</h3>
-            <span className="text-xs text-ink/50">{mk.spaces.length} total</span>
+            <span className="text-xs text-ink/70">{mk.spaces.length} total</span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-line text-left text-xs tracking-wide text-ink/50 uppercase">
+                <tr className="border-b border-line text-left text-xs tracking-wide text-ink/70 uppercase">
                   <th className="px-6 py-3 font-bold">Space</th>
                   <th className="px-4 py-3 font-bold">Type</th>
                   <th className="px-4 py-3 font-bold">Price/hr</th>
@@ -219,7 +219,7 @@ export function OwnerDashboard() {
                     <tr key={s.id} className="border-b border-line/60 last:border-0">
                       <td className="px-6 py-3.5">
                         <p className="font-bold">{s.title}</p>
-                        <p className="text-xs text-ink/50">{s.area}</p>
+                        <p className="text-xs text-ink/70">{s.area}</p>
                       </td>
                       <td className="px-4 py-3.5 capitalize">{s.type}</td>
                       <td className="px-4 py-3.5 font-bold">₹{s.pricePerHour}</td>
@@ -235,7 +235,7 @@ export function OwnerDashboard() {
                             {s.available ? "Live" : "Paused"}
                           </button>
                         ) : (
-                          <span className="rounded-full bg-ink/10 px-3 py-1 text-xs font-bold text-ink/50">
+                          <span className="rounded-full bg-ink/10 px-3 py-1 text-xs font-bold text-ink/70">
                             Demo listing
                           </span>
                         )}
@@ -248,7 +248,7 @@ export function OwnerDashboard() {
           </div>
         </div>
 
-        <p className="mt-8 text-center text-xs text-ink/40">
+        <p className="mt-8 text-center text-xs text-ink/60">
           SpareBay owner demo — authentication, payouts and persistent analytics
           ship with the Supabase backend in Phase 2.
         </p>

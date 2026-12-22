@@ -3,7 +3,7 @@ import { SectionHeading } from "./SectionHeading";
 
 export function HowItWorks() {
   return (
-    <section id="how" className="px-5 py-24 md:px-[6vw]">
+    <section id="how" className="bg-bg px-5 py-24 md:px-[6vw]">
       <SectionHeading
         eyebrow="How it works"
         title="Parking, peer-to-peer"
@@ -39,7 +39,7 @@ export function HowItWorks() {
           delay={160}
           className="rounded-2xl border border-accent/50 bg-card p-8 shadow-lg"
         >
-          <p className="text-xs font-bold tracking-widest text-accent uppercase">
+          <p className="text-xs font-bold tracking-widest text-star uppercase">
             For parking owners
           </p>
           <h3 className="mt-2 text-2xl font-extrabold">

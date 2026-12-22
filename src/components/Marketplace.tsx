@@ -34,9 +34,9 @@ function tomorrow() {
 
 function Stars({ rating }: { rating: number }) {
   return (
-    <span className="text-accent" aria-label={`${rating} out of 5`}>
+    <span className="text-star" aria-label={`${rating} out of 5`}>
       {"★".repeat(Math.round(rating))}
-      <span className="text-ink/20">{"★".repeat(5 - Math.round(rating))}</span>
+      <span className="text-ink/30">{"★".repeat(5 - Math.round(rating))}</span>
     </span>
   );
 }
@@ -88,13 +88,13 @@ function SpaceCard({
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <h3 className="truncate font-extrabold">{space.title}</h3>
-              <p className="mt-0.5 text-xs font-semibold text-ink/50">
+              <p className="mt-0.5 text-xs font-semibold text-ink/70">
                 {space.area}, {space.city} · {space.distanceKm} km
               </p>
             </div>
             <div className="shrink-0 text-right">
               <p className="text-lg font-extrabold text-brand">₹{space.pricePerHour}</p>
-              <p className="text-[11px] text-ink/50">per hour</p>
+              <p className="text-[11px] text-ink/70">per hour</p>
             </div>
           </div>
           <div className="mt-2 flex items-center gap-2 text-xs">
@@ -158,7 +158,7 @@ function BayMinimap({
 
   return (
     <div className="rounded-2xl border border-line bg-card p-4 shadow-card">
-      <p className="text-xs font-extrabold tracking-widest text-ink/50 uppercase">
+      <p className="text-xs font-extrabold tracking-widest text-ink/70 uppercase">
         Demo city map
       </p>
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full">
@@ -286,7 +286,7 @@ function ListingModal({
             </div>
             <div className="text-right">
               <p className="text-2xl font-extrabold text-brand">₹{space.pricePerHour}</p>
-              <p className="text-xs text-ink/50">per hour{space.pricePerDay ? ` · ₹${space.pricePerDay}/day` : ""}</p>
+              <p className="text-xs text-ink/70">per hour{space.pricePerDay ? ` · ₹${space.pricePerDay}/day` : ""}</p>
             </div>
           </div>
 
@@ -333,7 +333,7 @@ function ListingModal({
                   {space.owner.name}
                   {space.owner.verified && <span className="ml-2 text-xs font-bold text-free">✓ Verified owner</span>}
                 </p>
-                <p className="text-xs text-ink/50">
+                <p className="text-xs text-ink/70">
                   Host since {space.owner.since} · {space.owner.trips} trips · replies {space.owner.responseTime}
                 </p>
               </div>
@@ -356,7 +356,7 @@ function ListingModal({
                       <Stars rating={r.rating} />
                     </div>
                     <p className="mt-1 text-sm text-ink/60">{r.text}</p>
-                    <p className="mt-1 text-[11px] text-ink/40">{r.date}</p>
+                    <p className="mt-1 text-[11px] text-ink/60">{r.date}</p>
                   </div>
                 ))}
               </div>
@@ -479,7 +479,7 @@ function BookingPanel({ space, mk, compact = false }: { space: ParkingSpace; mk:
               <dt>You pay</dt>
               <dd className="text-brand">₹{quote.subtotal}</dd>
             </div>
-            <div className="flex justify-between text-xs text-ink/50">
+            <div className="flex justify-between text-xs text-ink/70">
               <dt>Owner receives</dt>
               <dd>₹{quote.ownerPayout}</dd>
             </div>
@@ -504,12 +504,12 @@ function BookingPanel({ space, mk, compact = false }: { space: ParkingSpace; mk:
         )}
       </button>
       {conflict && (
-        <p className="mt-2 text-center text-xs font-semibold text-red-500">
+        <p className="mt-2 text-center text-xs font-semibold text-red-600">
           Time slot conflicts with an existing booking.
         </p>
       )}
       {outsideHours && !conflict && (
-        <p className="mt-2 text-center text-xs font-semibold text-amber-600">
+        <p className="mt-2 text-center text-xs font-semibold text-amber-700">
           Outside this space&apos;s listed hours.
         </p>
       )}
@@ -517,7 +517,7 @@ function BookingPanel({ space, mk, compact = false }: { space: ParkingSpace; mk:
         <p
           role="status"
           className={`mt-3 rounded-lg px-3 py-2 text-sm font-semibold ${
-            message.kind === "ok" ? "bg-free/15 text-free" : "bg-red-500/10 text-red-500"
+            message.kind === "ok" ? "bg-free/15 text-free" : "bg-red-500/10 text-red-600"
           }`}
         >
           {message.text}
@@ -526,7 +526,7 @@ function BookingPanel({ space, mk, compact = false }: { space: ParkingSpace; mk:
 
       {myBookings.length > 0 && (
         <div className="mt-5 border-t border-line pt-4">
-          <p className="text-xs font-extrabold tracking-widest text-ink/50 uppercase">Your bookings here</p>
+          <p className="text-xs font-extrabold tracking-widest text-ink/70 uppercase">Your bookings here</p>
           <ul className="mt-2 space-y-2">
             {myBookings.map((b) => (
               <li key={b.id} className="flex items-center justify-between rounded-lg bg-bg px-3 py-2 text-sm">
@@ -574,10 +574,10 @@ function BookingPanel({ space, mk, compact = false }: { space: ParkingSpace; mk:
                 charged. Show this reference at the space.
               </p>
               <div className="mt-5 rounded-xl bg-bg p-4 text-left text-sm">
-                <div className="flex justify-between py-1"><span className="text-ink/50">Space</span><span className="font-bold">{space.title}</span></div>
-                <div className="flex justify-between py-1"><span className="text-ink/50">When</span><span className="font-bold">{confirmed.date} · {confirmed.startTime}–{confirmed.endTime}</span></div>
-                <div className="flex justify-between py-1"><span className="text-ink/50">Total</span><span className="font-bold text-brand">₹{confirmed.subtotal}</span></div>
-                <div className="flex justify-between py-1"><span className="text-ink/50">Reference</span><span className="font-mono text-xs font-bold">{confirmed.id.toUpperCase()}</span></div>
+                <div className="flex justify-between py-1"><span className="text-ink/70">Space</span><span className="font-bold">{space.title}</span></div>
+                <div className="flex justify-between py-1"><span className="text-ink/70">When</span><span className="font-bold">{confirmed.date} · {confirmed.startTime}–{confirmed.endTime}</span></div>
+                <div className="flex justify-between py-1"><span className="text-ink/70">Total</span><span className="font-bold text-brand">₹{confirmed.subtotal}</span></div>
+                <div className="flex justify-between py-1"><span className="text-ink/70">Reference</span><span className="font-mono text-xs font-bold">{confirmed.id.toUpperCase()}</span></div>
               </div>
               <button
                 onClick={() => setConfirmed(null)}
@@ -629,7 +629,7 @@ export function Marketplace({ mk }: { mk: Marketplace }) {
 
   return (
     <section id="market" className="relative px-5 py-24 md:px-[6vw]">
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg/70 via-bg/90 to-bg" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg/80 via-bg/95 to-bg" />
       <div className="relative">
         <SectionHeading
           eyebrow="Live marketplace"
@@ -641,7 +641,7 @@ export function Marketplace({ mk }: { mk: Marketplace }) {
         <Reveal delay={100} className="mt-8">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <div className="relative flex-1">
-              <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-ink/40">🔍</span>
+              <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-ink/60">🔍</span>
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -694,7 +694,7 @@ export function Marketplace({ mk }: { mk: Marketplace }) {
         <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_380px]">
           <div>
             <Reveal delay={140}>
-              <p className="mb-4 text-sm font-semibold text-ink/50">
+              <p className="mb-4 text-sm font-semibold text-ink/70">
                 {filtered.length} space{filtered.length === 1 ? "" : "s"} found
                 {query && ` for “${query}”`}
               </p>
@@ -713,7 +713,7 @@ export function Marketplace({ mk }: { mk: Marketplace }) {
                 <div className="rounded-2xl border border-dashed border-line bg-card/60 p-10 text-center">
                   <p className="text-3xl">🔍</p>
                   <p className="mt-2 font-bold">No spaces match those filters</p>
-                  <p className="mt-1 text-sm text-ink/50">Try a different area or raise the price cap.</p>
+                  <p className="mt-1 text-sm text-ink/70">Try a different area or raise the price cap.</p>
                   <button
                     onClick={() => { setQuery(""); setVehicle("all"); setPrice("any"); }}
                     className="mt-4 rounded-lg bg-brand px-4 py-2 text-sm font-bold text-card"

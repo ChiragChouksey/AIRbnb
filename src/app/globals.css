@@ -10,8 +10,9 @@
   --color-brand-deep: #16389e;
   --color-brand-soft: #7da0ff;
   --color-accent: #f2b705;
-  --color-free: #178a5c;
-  --color-busy: #8a94a3;
+  --color-star: #b45309;
+  --color-free: #15803d;
+  --color-busy: #64748b;
   --color-line: #dfe4ec;
 
   --color-night: #0b1424;
@@ -32,7 +33,9 @@
     --color-ink: #eef2f8;
     --color-brand: #7da0ff;
     --color-line: #26334f;
-    --color-busy: #64748b;
+    --color-busy: #94a3b8;
+    --color-star: #fbbf24;
+    --color-free: #4ade80;
     color-scheme: dark;
   }
 }
@@ -43,7 +46,9 @@
   --color-ink: #eef2f8;
   --color-brand: #7da0ff;
   --color-line: #26334f;
-  --color-busy: #64748b;
+  --color-busy: #94a3b8;
+  --color-star: #fbbf24;
+  --color-free: #4ade80;
   color-scheme: dark;
 }
 
@@ -61,6 +66,13 @@ body {
 ::selection {
   background: var(--color-accent);
   color: var(--color-ink);
+}
+
+/* Accessible focus rings on interactive elements */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 /* thin styled scrollbars */

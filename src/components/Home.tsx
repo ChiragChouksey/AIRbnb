@@ -56,7 +56,7 @@ export default function Home() {
           <p className="text-5xl font-extrabold tracking-tight">
             Spare<span className="text-brand">Bay</span>
           </p>
-          <p className="mt-2 text-xs font-bold tracking-[0.3em] text-ink/50 uppercase">
+          <p className="mt-2 text-xs font-bold tracking-[0.3em] text-ink/70 uppercase">
             Parking, peer-to-peer
           </p>
           <div className="mx-auto mt-6 h-1 w-40 overflow-hidden rounded-full bg-ink/10">

@@ -105,7 +105,7 @@ export function ListSpace({ mk }: { mk: Marketplace }) {
   const label = "block text-xs font-extrabold tracking-wide text-ink/60 uppercase";
 
   return (
-    <section id="list" className="px-5 py-24 md:px-[6vw]">
+    <section id="list" className="bg-bg px-5 py-24 md:px-[6vw]">
       <div className="grid gap-10 lg:grid-cols-2">
         <Reveal>
           <SectionHeading
@@ -145,7 +145,7 @@ export function ListSpace({ mk }: { mk: Marketplace }) {
             className="rounded-3xl border border-line bg-card p-7 shadow-lift md:p-8"
           >
             <h3 className="text-xl font-extrabold">List your space</h3>
-            <p className="mb-6 text-xs text-ink/50">
+            <p className="mb-6 text-xs text-ink/70">
               Demo mode — listings are saved in this browser only.
             </p>
 
@@ -289,7 +289,7 @@ export function ListSpace({ mk }: { mk: Marketplace }) {
                     className={`h-9 w-11 rounded-lg text-xs font-extrabold transition-colors ${
                       form.days.length === 0 || form.days.includes(i)
                         ? "bg-brand text-card"
-                        : "border border-line bg-bg text-ink/40"
+                        : "border border-line bg-bg text-ink/60"
                     }`}
                     title={form.days.length === 0 ? "Every day (default)" : undefined}
                   >
@@ -297,7 +297,7 @@ export function ListSpace({ mk }: { mk: Marketplace }) {
                   </button>
                 ))}
               </div>
-              <p className="mt-1.5 text-[11px] font-medium text-ink/40">
+              <p className="mt-1.5 text-[11px] font-medium text-ink/60">
                 {form.days.length === 0 ? "All days selected" : `${form.days.length} day(s) selected`}
               </p>
             </div>

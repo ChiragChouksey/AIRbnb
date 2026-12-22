@@ -11,15 +11,7 @@ const links = [
 ];
 
 export function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   // lock body scroll while the mobile menu is open
   useEffect(() => {
@@ -31,13 +23,7 @@ export function Navbar() {
 
   return (
     <>
-      <nav
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? "border-b border-ink/10 bg-bg/85 shadow-sm backdrop-blur-md"
-            : "border-b border-transparent bg-transparent"
-        }`}
-      >
+      <nav className="fixed inset-x-0 top-0 z-50 border-b border-ink/10 bg-bg/85 shadow-sm backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-5 md:px-8">
           <a href="#top" className="text-xl font-extrabold tracking-tight">
             Spare<span className="text-brand">Bay</span>

@@ -8,7 +8,7 @@ const OwnerDashboard = dynamic(
     ssr: false,
     loading: () => (
       <main className="flex min-h-screen items-center justify-center bg-bg">
-        <p className="font-extrabold text-ink/50">Loading dashboard…</p>
+        <p className="font-extrabold text-ink/70">Loading dashboard…</p>
       </main>
     ),
   }
