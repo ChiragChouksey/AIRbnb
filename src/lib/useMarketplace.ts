@@ -70,6 +70,14 @@ export function useMarketplace() {
     });
   }, []);
 
+  const updateSpace = useCallback((id: string, patch: Partial<ParkingSpace>) => {
+    setCustomSpaces((prev) => {
+      const next = prev.map((s) => (s.id === id ? { ...s, ...patch } : s));
+      save(LISTINGS_KEY, next);
+      return next;
+    });
+  }, []);
+
   const cancelBooking = useCallback((id: string) => {
     setBookings((prev) => {
       const next = prev.map((b) =>
@@ -113,6 +121,17 @@ export function useMarketplace() {
     [hasConflict]
   );
 
+  const updateBookingStatus = useCallback(
+    (id: string, status: Booking["status"]) => {
+      setBookings((prev) => {
+        const next = prev.map((b) => (b.id === id ? { ...b, status } : b));
+        save(BOOKINGS_KEY, next);
+        return next;
+      });
+    },
+    []
+  );
+
   const bookingsForSpace = useCallback(
     (spaceId: string) =>
       bookings.filter(
@@ -127,8 +146,10 @@ export function useMarketplace() {
     selectedSpace,
     selectSpace,
     addSpace,
+    updateSpace,
     createBooking,
     cancelBooking,
+    updateBookingStatus,
     bookingsForSpace,
     hydrated,
     // Phase-2 hook point: swap localStorage reads for Supabase queries here.

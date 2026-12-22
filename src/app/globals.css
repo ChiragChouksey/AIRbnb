@@ -3,35 +3,47 @@
 @theme {
   --font-display: var(--font-bricolage), system-ui, sans-serif;
 
-  --color-bg: #e8edf0;
+  --color-bg: #eef1f5;
   --color-card: #ffffff;
-  --color-ink: #14233b;
+  --color-ink: #101c30;
   --color-brand: #1f4fd8;
+  --color-brand-deep: #16389e;
   --color-brand-soft: #7da0ff;
   --color-accent: #f2b705;
   --color-free: #178a5c;
   --color-busy: #8a94a3;
+  --color-line: #dfe4ec;
 
-  --color-night: #0f1a2e;
-  --color-night-card: #192742;
+  --color-night: #0b1424;
+  --color-night-card: #131f36;
   --color-night-ink: #eef2f8;
+
+  --shadow-card: 0 1px 2px rgb(16 28 48 / 0.05), 0 8px 24px -12px rgb(16 28 48 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(16 28 48 / 0.06), 0 20px 44px -16px rgb(16 28 48 / 0.28);
+  --shadow-pop: 0 8px 16px rgb(16 28 48 / 0.1), 0 32px 64px -24px rgb(16 28 48 / 0.35);
+
+  --radius-xl2: 1.25rem;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-bg: #0f1a2e;
-    --color-card: #192742;
+    --color-bg: #0d1626;
+    --color-card: #16213a;
     --color-ink: #eef2f8;
     --color-brand: #7da0ff;
+    --color-line: #26334f;
+    --color-busy: #64748b;
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --color-bg: #0f1a2e;
-  --color-card: #192742;
+  --color-bg: #0d1626;
+  --color-card: #16213a;
   --color-ink: #eef2f8;
   --color-brand: #7da0ff;
+  --color-line: #26334f;
+  --color-busy: #64748b;
   color-scheme: dark;
 }
 
@@ -43,11 +55,18 @@ body {
   background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-display), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
   background: var(--color-accent);
   color: var(--color-ink);
+}
+
+/* thin styled scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-ink) 25%, transparent) transparent;
 }
 
 @keyframes rise {
@@ -74,4 +93,20 @@ body {
 
 .animate-loader-out {
   animation: loader-out 0.6s ease 0.4s both;
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgb(31 79 216 / 0.35);
+  }
+  70% {
+    box-shadow: 0 0 0 12px rgb(31 79 216 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(31 79 216 / 0);
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2.2s ease-out infinite;
 }

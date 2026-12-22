@@ -3,6 +3,7 @@
 import { Suspense, useMemo } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Buildings, Roads, Streetlights, useCityLayout } from "./City";
+import { Clouds, Birds } from "./Clouds";
 import { Cars } from "./Cars";
 import { ParkingLot } from "./ParkingLot";
 import { CameraRig } from "./CameraRig";
@@ -87,6 +88,8 @@ export default function CityCanvas({
         <Ground />
         <Roads />
         <Streetlights />
+        <Clouds />
+        <Birds />
         <Buildings specs={buildings} />
         <Trees />
         <Cars />

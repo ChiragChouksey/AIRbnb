@@ -1,13 +1,14 @@
 import { Reveal } from "./Reveal";
+import { SectionHeading } from "./SectionHeading";
 
 export function HowItWorks() {
   return (
-    <section id="how" className="px-6 py-24 md:px-[6vw]">
-      <Reveal>
-        <h2 className="text-4xl font-extrabold tracking-tight md:text-5xl">
-          Parking, peer-to-peer
-        </h2>
-      </Reveal>
+    <section id="how" className="px-5 py-24 md:px-[6vw]">
+      <SectionHeading
+        eyebrow="How it works"
+        title="Parking, peer-to-peer"
+        subtitle="Drivers find and book in minutes. Owners earn from space that's sitting empty anyway."
+      />
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         <Reveal
           delay={80}

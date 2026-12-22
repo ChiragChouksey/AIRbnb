@@ -1,11 +1,36 @@
-import type { ParkingSpace } from "./types";
+import type { OwnerInfo, ParkingSpace, Review } from "./types";
 
-/**
- * Seed listings. In production these come from Supabase (`parking_spaces`
- * table); the shape here mirrors the intended row schema so the swap is
- * a data-source change, not a refactor.
- */
-export const SEED_SPACES: ParkingSpace[] = [
+/* ---------- Demo enrichment: owners, reviews, photos ---------- */
+
+const OWNERS: OwnerInfo[] = [
+  { name: "Rohan M.", since: "2023", rating: 4.8, trips: 132, responseTime: "< 1 hr", verified: true },
+  { name: "Priya S.", since: "2022", rating: 4.9, trips: 214, responseTime: "< 30 min", verified: true },
+  { name: "Arjun K.", since: "2024", rating: 4.5, trips: 57, responseTime: "< 2 hrs", verified: true },
+  { name: "Meera D.", since: "2023", rating: 4.6, trips: 178, responseTime: "< 1 hr", verified: true },
+  { name: "Vikram T.", since: "2024", rating: 4.2, trips: 41, responseTime: "< 4 hrs", verified: false },
+];
+
+const REVIEW_POOL: Omit<Review, "id">[] = [
+  { author: "Sneha P.", rating: 5, text: "Spotless bay, exactly as pictured. The host replied in minutes.", date: "2025-11-02" },
+  { author: "Kabir J.", rating: 4, text: "Easy in and out. Slightly tight for SUVs but fine for a hatchback.", date: "2025-10-18" },
+  { author: "Ananya R.", rating: 5, text: "Booked for a hospital visit — the accessible bay was a lifesaver.", date: "2025-09-30" },
+  { author: "Dev S.", rating: 4, text: "Good value for the area. Would book again on weekdays.", date: "2025-09-12" },
+  { author: "Ishita N.", rating: 5, text: "EV charger worked perfectly. Clear instructions left on-site.", date: "2025-08-27" },
+  { author: "Rohan V.", rating: 3, text: "Entry gate code arrived late but parking itself was fine.", date: "2025-08-11" },
+];
+
+const PHOTO_SEEDS = ["garage", "parking", "city", "driveway", "street", "mall", "hospital", "office", "rooftop", "station"];
+
+function photosFor(i: number) {
+  const s = PHOTO_SEEDS[i % PHOTO_SEEDS.length];
+  return [
+    `https://picsum.photos/seed/sparebay-${s}-1/800/500`,
+    `https://picsum.photos/seed/sparebay-${s}-2/800/500`,
+    `https://picsum.photos/seed/sparebay-${s}-3/800/500`,
+  ];
+}
+
+const RAW_SEED_SPACES: Omit<ParkingSpace, "owner" | "reviews" | "photos" | "spotSize">[] = [
   {
     id: "sp-01",
     title: "Society Bay A1 — Covered Garage",
@@ -197,6 +222,25 @@ export const SEED_SPACES: ParkingSpace[] = [
     bayIndex: 14,
   },
 ];
+
+/** Deterministically decorate the seed listings with demo owners/reviews/photos. */
+export const SEED_SPACES: ParkingSpace[] = RAW_SEED_SPACES.map((s, i) => {
+  const owner = OWNERS[i % OWNERS.length];
+  const reviews: Review[] = [0, 1, 2].map((k) => ({
+    id: `${s.id}-r${k}`,
+    ...REVIEW_POOL[(i * 2 + k) % REVIEW_POOL.length],
+  }));
+  return {
+    ...s,
+    owner,
+    reviews,
+    photos: photosFor(i),
+    spotSize: i % 4 === 0 ? "compact" : i % 4 === 3 ? "large" : "standard",
+    availableDays: i % 3 === 0 ? [1, 2, 3, 4, 5] : undefined, // some are weekday-only
+    openTime: i % 5 === 0 ? "08:00" : undefined,
+    closeTime: i % 5 === 0 ? "20:00" : undefined,
+  };
+});
 
 /** Unavailable bays — keep the city feeling alive, as in the prototype. */
 export const OCCUPIED_BAY_INDICES = new Set([1, 4, 7, 10, 13, 15]);

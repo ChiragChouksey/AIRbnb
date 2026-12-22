@@ -1,46 +1,83 @@
 import { Reveal } from "./Reveal";
+import { SectionHeading } from "./SectionHeading";
+
+const ITEMS = [
+  {
+    icon: "🪪",
+    title: "Owner verification",
+    body: "Every host completes identity checks before their first listing goes live. Badge displayed on verified profiles.",
+    status: "planned" as const,
+  },
+  {
+    icon: "🏢",
+    title: "Property verification",
+    body: "We confirm the space exists and matches its listing — photos, access notes and spot dimensions are reviewed.",
+    status: "planned" as const,
+  },
+  {
+    icon: "💰",
+    title: "Transparent pricing",
+    body: "The full quote — including our 10% commission — is shown before you confirm. Live in this demo.",
+    status: "live" as const,
+  },
+  {
+    icon: "📋",
+    title: "Booking confirmations",
+    body: "Every reservation gets a reference code and a written record for both driver and owner.",
+    status: "live" as const,
+  },
+  {
+    icon: "⭐",
+    title: "Reviews & ratings",
+    body: "Two-way ratings after completed sessions keep hosts and drivers accountable.",
+    status: "planned" as const,
+  },
+  {
+    icon: "🛟",
+    title: "Human support",
+    body: "A real team handles access issues, disputes and refunds — not just a chatbot.",
+    status: "planned" as const,
+  },
+];
 
 export function Trust() {
-  const items = [
-    {
-      title: "Verified owners & property checks",
-      body: "Owner identity and listing details are verified before a space goes live.",
-    },
-    {
-      title: "Transparent pricing, always",
-      body: "The full quote — including our commission — is shown before you confirm. No surge, no fine print.",
-    },
-    {
-      title: "Reviews that mean something",
-      body: "Two-way ratings after every completed booking keep both sides accountable.",
-    },
-    {
-      title: "Human support",
-      body: "A real team handles disputes, refunds, and access issues around the clock.",
-    },
-  ];
-
   return (
-    <section id="trust" className="px-6 py-24 md:px-[6vw]">
-      <Reveal>
-        <p className="text-sm font-bold tracking-widest text-brand uppercase">Trust</p>
-        <h2 className="mt-2 max-w-2xl text-4xl font-extrabold tracking-tight md:text-5xl">
-          Built for trust, designed for the city.
-        </h2>
-      </Reveal>
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {items.map((it, i) => (
-          <Reveal key={it.title} delay={i * 80}>
-            <div className="h-full rounded-2xl border border-ink/10 bg-card p-6 transition-shadow hover:shadow-lg">
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-xl">
-                🛡️
+    <section id="trust" className="px-5 py-24 md:px-[6vw]">
+      <SectionHeading
+        eyebrow="Trust & transparency"
+        title="Built for trust, designed for the city."
+        subtitle="Here's exactly what SpareBay does today in this demo — and what's on the launch roadmap."
+      />
+      <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {ITEMS.map((it, i) => (
+          <Reveal key={it.title} delay={i * 60}>
+            <div className="flex h-full flex-col rounded-2xl border border-line bg-card p-6 shadow-card transition-shadow hover:shadow-lift">
+              <div className="flex items-start justify-between">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-xl">
+                  {it.icon}
+                </div>
+                <span
+                  className={`rounded-full px-2.5 py-1 text-[10px] font-extrabold tracking-wider uppercase ${
+                    it.status === "live"
+                      ? "bg-free/15 text-free"
+                      : "bg-ink/10 text-ink/50"
+                  }`}
+                >
+                  {it.status === "live" ? "● Live in demo" : "○ Planned"}
+                </span>
               </div>
-              <h3 className="font-extrabold">{it.title}</h3>
-              <p className="mt-2 text-sm text-ink/60">{it.body}</p>
+              <h3 className="mt-4 font-extrabold">{it.title}</h3>
+              <p className="mt-2 flex-1 text-sm text-ink/60">{it.body}</p>
             </div>
           </Reveal>
         ))}
       </div>
+      <Reveal delay={200}>
+        <p className="mx-auto mt-10 max-w-2xl text-center text-sm text-ink/50">
+          This is a demo build: bookings are simulated locally, no payments are
+          processed, and verification programmes launch with the public beta.
+        </p>
+      </Reveal>
     </section>
   );
 }

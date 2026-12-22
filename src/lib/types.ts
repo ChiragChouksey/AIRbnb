@@ -8,6 +8,25 @@ export type SpaceType =
   | "basement"
   | "rooftop";
 
+export type SpotSize = "compact" | "standard" | "large";
+
+export interface Review {
+  id: string;
+  author: string;
+  rating: number; // 1–5
+  text: string;
+  date: string; // ISO
+}
+
+export interface OwnerInfo {
+  name: string;
+  since: string; // e.g. "2023"
+  rating: number;
+  trips: number;
+  responseTime: string;
+  verified: boolean;
+}
+
 export interface ParkingSpace {
   id: string;
   title: string;
@@ -28,6 +47,16 @@ export interface ParkingSpace {
   available: boolean;
   /** Index of the bay this listing occupies in the 3D city, if mapped */
   bayIndex?: number;
+  /** Photo URLs (demo uses placeholder imagery) */
+  photos?: string[];
+  owner?: OwnerInfo;
+  reviews?: Review[];
+  /** 0=Sun..6=Sat; empty/undefined = every day */
+  availableDays?: number[];
+  /** "HH:MM" daily window; undefined = 24h */
+  openTime?: string;
+  closeTime?: string;
+  spotSize?: SpotSize;
   /** Supabase row id once persisted — null in local/seed mode */
   ownerId?: string;
 }

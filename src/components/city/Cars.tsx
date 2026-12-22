@@ -3,29 +3,31 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { ROAD_SPACING, ROAD_WIDTH } from "./City";
+import { GRID_ROADS, ROAD_WIDTH } from "./City";
 
-const LANE_OFFSET = ROAD_WIDTH / 4; // drive on the right-ish
+const LANE_OFFSET = ROAD_WIDTH / 4;
 const SPEED = 4.2;
 const BOUNDS = 44;
 
-const CAR_COLORS = [0xf2b705, 0x1f4fd8, 0xe86a50, 0xf4efe6, 0x8fa9a0, 0xc98b6b];
+const PAINTS = [0xf2b705, 0x1f4fd8, 0xe86a50, 0xf4efe6, 0x8fa9a0, 0xc98b6b, 0x3a4252, 0xd9c8a9];
+
+export type BodyStyle = "sedan" | "suv" | "van";
 
 interface Car {
   axis: "x" | "z";
-  line: number; // road coordinate
+  line: number;
   dir: 1 | -1;
-  offset: number; // lane offset
+  offset: number;
   speed: number;
   color: number;
+  style: BodyStyle;
 }
 
 function makeCars(): Car[] {
   const cars: Car[] = [];
-  const roads = [-2, -1, 0, 1, 2].map((i) => i * ROAD_SPACING);
+  const styles: BodyStyle[] = ["sedan", "suv", "van", "sedan", "sedan", "suv"];
   let i = 0;
-  // A few cars per road, alternating axes for a believable flow
-  for (const r of roads) {
+  for (const r of GRID_ROADS) {
     for (let k = 0; k < 2; k++) {
       const axis: "x" | "z" = (i + k) % 2 === 0 ? "x" : "z";
       cars.push({
@@ -34,7 +36,8 @@ function makeCars(): Car[] {
         dir: (i + k) % 2 === 0 ? 1 : -1,
         offset: ((i + k) % 4 < 2 ? 1 : -1) * LANE_OFFSET,
         speed: SPEED * (0.8 + ((i * 7 + k * 3) % 5) * 0.12),
-        color: CAR_COLORS[(i + k) % CAR_COLORS.length],
+        color: PAINTS[(i + k) % PAINTS.length],
+        style: styles[(i + k) % styles.length],
       });
     }
     i++;
@@ -42,12 +45,68 @@ function makeCars(): Car[] {
   return cars;
 }
 
+export function CarModel({ color, style }: { color: number; style: BodyStyle }) {
+  const dims =
+    style === "suv"
+      ? { body: [1.95, 0.62, 1.0], cabin: [1.5, 0.55, 0.92], y: 0.5, cy: 0.95 }
+      : style === "van"
+        ? { body: [2.1, 0.85, 1.05], cabin: [1.9, 0.5, 1.0], y: 0.62, cy: 1.15 }
+        : { body: [1.95, 0.5, 0.95], cabin: [1.05, 0.45, 0.85], y: 0.42, cy: 0.82 };
+
+  return (
+    <group>
+      {/* body */}
+      <mesh position={[0, dims.y, 0]} castShadow>
+        <boxGeometry args={dims.body as [number, number, number]} />
+        <meshStandardMaterial color={color} roughness={0.35} metalness={0.35} />
+      </mesh>
+      {/* cabin / glasshouse */}
+      <mesh position={[-0.12, dims.cy, 0]} castShadow>
+        <boxGeometry args={dims.cabin as [number, number, number]} />
+        <meshStandardMaterial color={0x1c2637} roughness={0.15} metalness={0.55} />
+      </mesh>
+      {/* headlights */}
+      {[-0.32, 0.32].map((z) => (
+        <mesh key={`h${z}`} position={[dims.body[0] / 2 + 0.01, dims.y + 0.05, z]}>
+          <boxGeometry args={[0.06, 0.12, 0.22]} />
+          <meshStandardMaterial color={0xfff6d8} emissive={0xffedb0} emissiveIntensity={2} />
+        </mesh>
+      ))}
+      {/* taillights */}
+      {[-0.32, 0.32].map((z) => (
+        <mesh key={`t${z}`} position={[-dims.body[0] / 2 - 0.01, dims.y + 0.05, z]}>
+          <boxGeometry args={[0.06, 0.12, 0.22]} />
+          <meshStandardMaterial color={0x7a1620} emissive={0xd92b2b} emissiveIntensity={1.6} />
+        </mesh>
+      ))}
+      {/* wheels */}
+      {[-0.62, 0.62].map((wx) =>
+        [-0.5, 0.5].map((wz) => (
+          <mesh
+            key={`${wx}-${wz}`}
+            position={[wx, 0.18, wz * (dims.body[2] / 0.95)]}
+            rotation={[0, 0, Math.PI / 2]}
+          >
+            <cylinderGeometry args={[0.18, 0.18, 0.13, 12]} />
+            <meshStandardMaterial color={0x161d2b} roughness={0.9} />
+          </mesh>
+        ))
+      )}
+      {/* side mirrors */}
+      {[-1, 1].map((s) => (
+        <mesh key={`m${s}`} position={[0.55, dims.cy - 0.05, s * (dims.cabin[2] / 2 + 0.08)]}>
+          <boxGeometry args={[0.14, 0.08, 0.1]} />
+          <meshStandardMaterial color={color} roughness={0.4} metalness={0.3} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 export function Cars() {
   const cars = useMemo(() => makeCars(), []);
   const refs = useRef<(THREE.Group | null)[]>([]);
-  const progress = useRef(
-    cars.map((_, i) => -i * 7 - ((i * 13) % 10))
-  );
+  const progress = useRef(cars.map((_, i) => -i * 7 - ((i * 13) % 10)));
 
   useFrame((_, delta) => {
     cars.forEach((car, i) => {
@@ -81,25 +140,7 @@ export function Cars() {
             refs.current[i] = el;
           }}
         >
-          {/* body */}
-          <mesh position={[0, 0.42, 0]} castShadow>
-            <boxGeometry args={[1.9, 0.5, 0.95]} />
-            <meshStandardMaterial color={car.color} roughness={0.4} metalness={0.3} />
-          </mesh>
-          {/* cabin */}
-          <mesh position={[-0.15, 0.8, 0]} castShadow>
-            <boxGeometry args={[1.0, 0.42, 0.85]} />
-            <meshStandardMaterial color={0x222c40} roughness={0.3} metalness={0.4} />
-          </mesh>
-          {/* wheels */}
-          {[-0.6, 0.6].map((wx) =>
-            [-0.48, 0.48].map((wz) => (
-              <mesh key={`${wx}-${wz}`} position={[wx, 0.18, wz]} rotation={[0, 0, Math.PI / 2]}>
-                <cylinderGeometry args={[0.18, 0.18, 0.12, 12]} />
-                <meshStandardMaterial color={0x1a2233} roughness={0.9} />
-              </mesh>
-            ))
-          )}
+          <CarModel color={car.color} style={car.style} />
         </group>
       ))}
     </group>
