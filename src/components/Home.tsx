@@ -2,12 +2,11 @@
 
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import { useMarketplace } from "@/lib/useMarketplace";
 import { Navbar } from "./Navbar";
 import { Hero } from "./Hero";
 import { HowItWorks } from "./HowItWorks";
-import { Marketplace } from "./Marketplace";
-import { ListSpace } from "./ListSpace";
 import { Trust } from "./Trust";
 import { Cta } from "./Cta";
 import { Footer } from "./Footer";
@@ -16,6 +15,7 @@ const CityCanvas = dynamic(() => import("./city/CityCanvas"), { ssr: false });
 
 export default function Home() {
   const mk = useMarketplace();
+  const router = useRouter();
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -30,17 +30,12 @@ export default function Home() {
         selectedSpaceId={mk.selectedSpace?.id ?? null}
         onSelectBay={(id) => {
           mk.selectSpace(id);
-          if (id)
-            document
-              .getElementById("market")
-              ?.scrollIntoView({ behavior: "smooth" });
+          if (id) router.push("/explore");
         }}
       />
       <Navbar />
       <Hero />
       <HowItWorks />
-      <Marketplace mk={mk} />
-      <ListSpace mk={mk} />
       <Trust />
       <Cta />
       <Footer />

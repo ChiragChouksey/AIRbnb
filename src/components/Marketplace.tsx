@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Marketplace } from "@/lib/useMarketplace";
 import type { ParkingSpace, VehicleType } from "@/lib/types";
@@ -9,7 +11,6 @@ import { bookingsUntilNextDiscount, discountLabel } from "@/lib/rewards";
 import { PRICING_CONFIG } from "@/lib/pricing";
 import { authClient } from "@/lib/auth-client";
 import { usePlatformMode } from "@/lib/client-api";
-import { openRazorpayCheckout } from "@/lib/razorpay-client";
 import { mapApiBooking, type DisplayBooking } from "@/lib/client-api";
 import type { LoyaltyConfig } from "@/lib/rewardsConfig";
 import { Reveal } from "./Reveal";
@@ -32,14 +33,12 @@ const PRICE_FILTERS = [
   { id: "100", label: "≤ ₹100/hr", max: 100 },
 ];
 
-const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
 function tomorrow() {
   const d = new Date(Date.now() + 864e5);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-function Stars({ rating }: { rating: number }) {
+export function Stars({ rating }: { rating: number }) {
   return (
     <span className="text-star" aria-label={`${rating} out of 5`}>
       {"★".repeat(Math.round(rating))}
@@ -54,12 +53,10 @@ function SpaceCard({
   space,
   selected,
   onSelect,
-  onDetails,
 }: {
   space: ParkingSpace;
   selected: boolean;
   onSelect: () => void;
-  onDetails: () => void;
 }) {
   return (
     <div
@@ -69,7 +66,7 @@ function SpaceCard({
           : "border-line shadow-card hover:-translate-y-1 hover:shadow-lift"
       } ${!space.available ? "opacity-60" : ""}`}
     >
-      <button onClick={onDetails} className="block w-full text-left">
+      <Link href={`/parking/${space.id}`} className="block w-full text-left">
         <div className="relative aspect-[16/9] overflow-hidden bg-ink/10">
           {space.photos?.[0] ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -111,14 +108,14 @@ function SpaceCard({
             </span>
           </div>
         </div>
-      </button>
+      </Link>
       <div className="flex gap-2 border-t border-line px-4 py-3">
-        <button
-          onClick={onDetails}
-          className="flex-1 rounded-lg border border-line px-3 py-2 text-sm font-bold text-ink/70 transition-colors hover:border-brand/50 hover:text-brand"
+        <Link
+          href={`/parking/${space.id}`}
+          className="flex-1 rounded-lg border border-line px-3 py-2 text-center text-sm font-bold text-ink/70 transition-colors hover:border-brand/50 hover:text-brand"
         >
           Details
-        </button>
+        </Link>
         <button
           onClick={onSelect}
           disabled={!space.available}
@@ -223,179 +220,9 @@ function BayMinimap({
 
 /* ---------------- Listing detail modal ---------------- */
 
-function ListingModal({
-  space,
-  mk,
-  onClose,
-}: {
-  space: ParkingSpace;
-  mk: Marketplace;
-  onClose: () => void;
-}) {
-  const [photo, setPhoto] = useState(0);
-  const photos = space.photos ?? [];
+type LiveReview = { id: string; author: string; rating: number; text: string; date: string };
 
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[90] flex items-end justify-center bg-night/60 p-0 backdrop-blur-sm sm:items-center sm:p-6"
-      onClick={onClose}
-    >
-      <motion.div
-        initial={{ y: 60, opacity: 0, scale: 0.98 }}
-        animate={{ y: 0, opacity: 1, scale: 1 }}
-        exit={{ y: 40, opacity: 0, scale: 0.98 }}
-        transition={{ type: "spring", damping: 28, stiffness: 320 }}
-        onClick={(e) => e.stopPropagation()}
-        className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-3xl bg-card shadow-pop sm:rounded-3xl"
-      >
-        {/* gallery */}
-        <div className="relative aspect-[16/9] bg-ink/10">
-          {photos[photo] ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={photos[photo]} alt={space.title} className="h-full w-full object-cover" />
-          ) : (
-            <div className="flex h-full items-center justify-center text-6xl">🅿️</div>
-          )}
-          <button
-            onClick={onClose}
-            aria-label="Close"
-            className="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-night/70 text-white backdrop-blur transition-colors hover:bg-night"
-          >
-            ✕
-          </button>
-          {photos.length > 1 && (
-            <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2">
-              {photos.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setPhoto(i)}
-                  aria-label={`Photo ${i + 1}`}
-                  className={`h-2 rounded-full transition-all ${i === photo ? "w-6 bg-white" : "w-2 bg-white/50"}`}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="p-6 md:p-8">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <p className="text-xs font-extrabold tracking-widest text-brand uppercase">
-                {space.type} · {space.area}
-              </p>
-              <h3 className="mt-1 text-2xl font-extrabold">{space.title}</h3>
-              <p className="mt-1 text-sm text-ink/60">
-                {space.address}, {space.city} · {space.distanceKm} km away
-              </p>
-            </div>
-            <div className="text-right">
-              <p className="text-2xl font-extrabold text-brand">₹{space.pricePerHour}</p>
-              <p className="text-xs text-ink/70">per hour{space.pricePerDay ? ` · ₹${space.pricePerDay}/day` : ""}</p>
-            </div>
-          </div>
-
-          <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
-            <span className="flex items-center gap-1 rounded-full bg-accent/15 px-3 py-1.5">
-              <Stars rating={space.rating} /> {space.rating} ({space.reviewCount})
-            </span>
-            <span className="rounded-full bg-ink/10 px-3 py-1.5">{space.spotSize ?? "standard"} spot</span>
-            {space.vehicle.map((v) => (
-              <span key={v} className="rounded-full bg-ink/10 px-3 py-1.5 capitalize">{v.replace("-", " ")}</span>
-            ))}
-            {space.availableDays && (
-              <span className="rounded-full bg-ink/10 px-3 py-1.5">
-                {space.availableDays.map((d) => DAY_NAMES[d]).join(" · ")}
-              </span>
-            )}
-            {(space.openTime || space.closeTime) && (
-              <span className="rounded-full bg-ink/10 px-3 py-1.5">
-                {space.openTime ?? "24h"}–{space.closeTime ?? "24h"}
-              </span>
-            )}
-          </div>
-
-          <p className="mt-5 text-ink/70">{space.description}</p>
-
-          {space.amenities.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {space.amenities.map((a) => (
-                <span key={a} className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-ink/60">
-                  ✓ {a}
-                </span>
-              ))}
-            </div>
-          )}
-
-          {/* owner */}
-          {space.owner && (
-            <div className="mt-6 flex items-center gap-4 rounded-2xl border border-line bg-bg/60 p-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand font-extrabold text-white">
-                {space.owner.name[0]}
-              </div>
-              <div className="flex-1">
-                <p className="font-extrabold">
-                  {space.owner.name}
-                  {space.owner.verified && <span className="ml-2 text-xs font-bold text-free">✓ Verified owner</span>}
-                </p>
-                <p className="text-xs text-ink/70">
-                  Host since {space.owner.since} · {space.owner.trips} trips · replies {space.owner.responseTime}
-                </p>
-              </div>
-              <div className="text-right">
-                <Stars rating={space.owner.rating} />
-                <p className="text-xs font-bold">{space.owner.rating}</p>
-              </div>
-            </div>
-          )}
-
-          {/* reviews — live DB listings fetch real reviews + submission form */}
-          {UUID_RE.test(space.id) ? (
-            <LiveReviews spaceId={space.id} />
-          ) : (
-            space.reviews && space.reviews.length > 0 && (
-              <div className="mt-6">
-                <h4 className="font-extrabold">Recent reviews</h4>
-                <div className="mt-3 space-y-3">
-                  {space.reviews.map((r) => (
-                    <div key={r.id} className="rounded-xl border border-line p-4">
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm font-bold">{r.author}</p>
-                        <Stars rating={r.rating} />
-                      </div>
-                      <p className="mt-1 text-sm text-ink/60">{r.text}</p>
-                      <p className="mt-1 text-[11px] text-ink/60">{r.date}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )
-          )}
-
-          {/* booking */}
-          <div className="mt-6 border-t border-line pt-6">
-            <BookingPanel space={space} mk={mk} compact />
-          </div>
-        </div>
-      </motion.div>
-    </motion.div>
-  );
-}
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-interface LiveReview {
-  id: string;
-  author: string;
-  rating: number;
-  text: string;
-  date: string;
-}
-
-/** Live reviews + submission form for DB-backed listings. */
-function LiveReviews({ spaceId }: { spaceId: string }) {
+export function LiveReviews({ spaceId }: { spaceId: string }) {
   const platform = usePlatformMode();
   const { data: session } = authClient.useSession();
   const [reviews, setReviews] = useState<LiveReview[] | null>(null);
@@ -492,7 +319,8 @@ function LiveReviews({ spaceId }: { spaceId: string }) {
 
 /* ---------------- Booking panel + confirmation ---------------- */
 
-function BookingPanel({ space, mk, compact = false }: { space: ParkingSpace; mk: Marketplace; compact?: boolean }) {
+export function BookingPanel({ space, mk, compact = false }: { space: ParkingSpace; mk: Marketplace; compact?: boolean }) {
+  const router = useRouter();
   const [date, setDate] = useState(tomorrow());
   const [from, setFrom] = useState("10:00");
   const [to, setTo] = useState("12:00");
@@ -562,36 +390,11 @@ function BookingPanel({ space, mk, compact = false }: { space: ParkingSpace; mk:
 
       if (data.payment) {
         // Real Razorpay checkout
-        const result = await openRazorpayCheckout({
-          keyId: data.payment.keyId,
-          orderId: data.payment.orderId,
-          amountPaise: data.payment.amount,
-          description: `${space.title} · parking`,
-          email: session?.user?.email,
-        });
-        if (!result.paid) {
-          setMessage({ kind: "err", text: "Payment cancelled — the booking expires if left unpaid." });
-          void refreshLive();
-          return;
-        }
-        const v = await fetch("/api/payments/razorpay/verify", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            bookingId: data.booking.id,
-            orderId: result.orderId,
-            paymentId: result.paymentId,
-            signature: result.signature,
-          }),
-        });
-        const vd = await v.json();
-        if (!v.ok) {
-          setMessage({ kind: "err", text: vd.error ?? "Payment verification failed." });
-          void refreshLive();
-          return;
-        }
-        setConfirmed(mapApiBooking(vd.booking ?? data.booking));
-        setSandboxMode(false);
+        // Hand off to the dedicated checkout page — payment method
+        // selection, Razorpay checkout and verification all live there.
+        setBooking(false);
+        router.push(`/checkout/${data.booking.id}`);
+        return;
       } else {
         // Sandbox mode — no payment gateway configured
         setConfirmed(mapApiBooking(data.booking));
@@ -943,7 +746,6 @@ export function Marketplace({ mk }: { mk: Marketplace }) {
   const [price, setPrice] = useState("any");
   const [sort, setSort] = useState<"distance" | "price" | "rating">("distance");
   const [query, setQuery] = useState("");
-  const [detailId, setDetailId] = useState<string | null>(null);
 
   // Live mode: listings come from Neon when the DB is configured.
   const platform = usePlatformMode();
@@ -985,7 +787,6 @@ export function Marketplace({ mk }: { mk: Marketplace }) {
     return list;
   }, [spaces, vehicle, price, sort, query]);
 
-  const detailSpace = detailId ? spaces.find((s) => s.id === detailId) ?? null : null;
 
   return (
     <section id="market" className="relative px-5 py-24 md:px-[6vw]">
@@ -1065,7 +866,6 @@ export function Marketplace({ mk }: { mk: Marketplace }) {
                     space={s}
                     selected={selectedSpace?.id === s.id}
                     onSelect={() => mk.selectSpace(s.id)}
-                    onDetails={() => setDetailId(s.id)}
                   />
                 ))}
               </div>
@@ -1090,10 +890,7 @@ export function Marketplace({ mk }: { mk: Marketplace }) {
               <BayMinimap
                 spaces={spaces}
                 selectedSpaceId={selectedSpace?.id ?? null}
-                onSelect={(id) => {
-                  mk.selectSpace(id);
-                  if (id) setDetailId(null);
-                }}
+                onSelect={(id) => mk.selectSpace(id)}
               />
             </Reveal>
             {selectedSpace ? (
@@ -1116,11 +913,6 @@ export function Marketplace({ mk }: { mk: Marketplace }) {
         </div>
       </div>
 
-      <AnimatePresence>
-        {detailSpace && (
-          <ListingModal space={detailSpace} mk={mk} onClose={() => setDetailId(null)} />
-        )}
-      </AnimatePresence>
     </section>
   );
 }

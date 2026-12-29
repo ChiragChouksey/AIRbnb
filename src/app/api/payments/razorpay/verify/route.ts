@@ -47,6 +47,7 @@ export async function POST(request: Request) {
   await db
     .update(payments)
     .set({ status: "captured", razorpayPaymentId: paymentId, method: "razorpay", updatedAt: new Date() })
+    // method refined by webhook (upi/card/netbanking/…) when it arrives
     .where(eq(payments.id, payment.id));
 
   try {

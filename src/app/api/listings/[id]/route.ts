@@ -20,8 +20,15 @@ export async function GET(_req: Request, ctx: Ctx) {
 const patchSchema = z.object({
   title: z.string().min(3).max(120).optional(),
   description: z.string().max(1000).optional(),
+  type: z.enum(["garage", "driveway", "lot", "street", "basement", "rooftop"]).optional(),
+  vehicleTypes: z.array(z.enum(["car", "two-wheeler", "ev", "accessible"])).min(1).optional(),
   pricePerHour: z.number().positive().optional(),
   pricePerDay: z.number().positive().nullable().optional(),
+  address: z.string().min(3).max(300).optional(),
+  area: z.string().min(1).max(120).optional(),
+  city: z.string().max(120).optional(),
+  distanceKm: z.number().min(0).max(500).optional(),
+  spotSize: z.enum(["compact", "standard", "large"]).optional(),
   available: z.boolean().optional(),
   status: z.enum(["live", "paused", "draft"]).optional(),
   amenities: z.array(z.string()).max(20).optional(),
@@ -41,6 +48,7 @@ export async function PATCH(request: Request, ctx: Ctx) {
 
   const patch: Record<string, unknown> = { ...parsed.data };
   if (parsed.data.pricePerHour !== undefined) patch.pricePerHour = String(parsed.data.pricePerHour);
+  if (parsed.data.distanceKm !== undefined) patch.distanceKm = String(parsed.data.distanceKm);
   if (parsed.data.pricePerDay !== undefined)
     patch.pricePerDay = parsed.data.pricePerDay === null ? null : String(parsed.data.pricePerDay);
 
@@ -52,4 +60,30 @@ export async function PATCH(request: Request, ctx: Ctx) {
 async function ownerOf(id: string) {
   const [row] = await getDb().select({ ownerId: parkingSpaces.ownerId }).from(parkingSpaces).where(eq(parkingSpaces.id, id)).limit(1);
   return row?.ownerId ?? "";
+}
+
+/** Delete a listing — owner only, and only their own. Blocks delete when active bookings exist. */
+export async function DELETE(_request: Request, ctx: Ctx) {
+  if (!dbEnabled) return NextResponse.json({ error: "Database not configured" }, { status: 503 });
+  const user = await getSessionUser();
+  if (!user || (user.role !== "owner" && user.role !== "admin")) return forbidden();
+  const { id } = await ctx.params;
+
+  const db = getDb();
+  const [space] = await db.select().from(parkingSpaces).where(eq(parkingSpaces.id, id)).limit(1);
+  if (!space || (user.role !== "admin" && space.ownerId !== user.id)) {
+    return NextResponse.json({ error: "Not found or not yours" }, { status: 404 });
+  }
+  const { bookings } = await import("@/db/schema");
+  const { and, inArray } = await import("drizzle-orm");
+  const active = await db
+    .select({ id: bookings.id })
+    .from(bookings)
+    .where(and(eq(bookings.spaceId, id), inArray(bookings.status, ["pending", "confirmed"])))
+    .limit(1);
+  if (active.length > 0) {
+    return NextResponse.json({ error: "Cannot delete — this space has pending or confirmed bookings. Pause it instead." }, { status: 409 });
+  }
+  await db.delete(parkingSpaces).where(eq(parkingSpaces.id, id));
+  return NextResponse.json({ ok: true });
 }

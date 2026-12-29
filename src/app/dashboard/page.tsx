@@ -1,19 +1,13 @@
-"use client";
+import { redirect } from "next/navigation";
+import { dbEnabled } from "@/db";
+import { getSessionUser } from "@/lib/server/session";
 
-import dynamic from "next/dynamic";
-
-const DriverDashboard = dynamic(
-  () => import("@/components/dashboard/DriverDashboard").then((m) => m.DriverDashboard),
-  {
-    ssr: false,
-    loading: () => (
-      <main className="flex min-h-screen items-center justify-center bg-bg">
-        <p className="font-extrabold text-ink/60">Loading dashboard…</p>
-      </main>
-    ),
-  }
-);
-
-export default function DashboardPage() {
-  return <DriverDashboard />;
+/** Role-aware dashboard redirect — sends each user to their active experience. */
+export default async function DashboardRedirect() {
+  if (!dbEnabled) redirect("/driver/dashboard");
+  const user = await getSessionUser();
+  if (!user) redirect("/login");
+  if (!user.onboarded) redirect("/onboarding");
+  if (user.role === "admin") redirect("/admin");
+  redirect(user.activeMode === "owner" ? "/owner/dashboard" : "/driver/dashboard");
 }

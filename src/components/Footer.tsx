@@ -1,4 +1,4 @@
-"use client";
+import Link from "next/link";
 
 export function Footer() {
   return (
@@ -9,13 +9,13 @@ export function Footer() {
         </p>
         <p>© 2026 SpareBay — demo build. No real payments or bookings.</p>
         <div className="flex gap-5">
-          <a href="#how" className="hover:text-ink">How it works</a>
-          <a href="#market" className="hover:text-ink">Marketplace</a>
-          <a href="#list" className="hover:text-ink">List a space</a>
-          <a href="/dashboard" className="hover:text-ink">Driver dashboard</a>
-          <a href="/owner" className="hover:text-ink">Owner dashboard</a>
-          <a href="/rewards" className="hover:text-ink">Rewards</a>
-          <a href="/login" className="hover:text-ink">Sign in</a>
+          <Link href="/how-it-works" className="hover:text-ink">How it works</Link>
+          <Link href="/explore" className="hover:text-ink">Marketplace</Link>
+          <Link href="/onboarding" className="hover:text-ink">List a space</Link>
+          <Link href="/driver/dashboard" className="hover:text-ink">Driver</Link>
+          <Link href="/owner/dashboard" className="hover:text-ink">Owner</Link>
+          <Link href="/driver/rewards" className="hover:text-ink">Rewards</Link>
+          <Link href="/login" className="hover:text-ink">Sign in</Link>
         </div>
       </div>
     </footer>

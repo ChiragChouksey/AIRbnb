@@ -9,6 +9,8 @@ export interface SessionUser {
   email: string;
   name: string;
   role: "driver" | "owner" | "admin";
+  activeMode: "driver" | "owner";
+  onboarded: boolean;
 }
 
 /** Returns the authenticated user + profile role, or null. */
@@ -20,7 +22,12 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     if (!u) return null;
     const db = getDb();
     const [profile] = await db
-      .select({ role: profiles.role, suspended: profiles.suspended })
+      .select({
+        role: profiles.role,
+        suspended: profiles.suspended,
+        activeMode: profiles.activeMode,
+        onboardingCompleted: profiles.onboardingCompleted,
+      })
       .from(profiles)
       .where(eq(profiles.userId, u.id))
       .limit(1);
@@ -31,6 +38,8 @@ export async function getSessionUser(): Promise<SessionUser | null> {
       email: u.email,
       name: u.name,
       role: profile?.role ?? "driver",
+      activeMode: profile?.activeMode === "owner" ? "owner" : "driver",
+      onboarded: profile?.onboardingCompleted ?? false,
     };
   } catch {
     return null;

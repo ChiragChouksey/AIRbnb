@@ -50,7 +50,12 @@ export async function POST(request: Request) {
   if (event.event === "payment.captured") {
     await db
       .update(payments)
-      .set({ status: "captured", razorpayPaymentId: paymentId ?? payment.razorpayPaymentId, updatedAt: new Date() })
+      .set({
+        status: "captured",
+        razorpayPaymentId: paymentId ?? payment.razorpayPaymentId,
+        method: (entity.method as string) ?? payment.method,
+        updatedAt: new Date(),
+      })
       .where(eq(payments.id, payment.id));
     try {
       const booking = await confirmBooking(payment.bookingId);

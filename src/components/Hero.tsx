@@ -16,13 +16,13 @@ export function Hero() {
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <a
-            href="#market"
+            href="/explore"
             className="rounded-xl bg-brand px-6 py-3.5 font-bold text-card shadow-lg transition-transform hover:scale-[1.03]"
           >
             Find Parking
           </a>
           <a
-            href="#list"
+            href="/onboarding"
             className="rounded-xl border-2 border-brand px-6 py-3.5 font-bold text-brand transition-colors hover:bg-brand/10"
           >
             List Your Space

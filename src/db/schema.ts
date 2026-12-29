@@ -90,6 +90,11 @@ export const profiles = pgTable("profiles", {
   role: userRoleEnum("role").notNull().default("driver"),
   fullName: text("full_name"),
   phone: text("phone"),
+  /** Set once the user picks driver/owner during onboarding */
+  onboardingCompleted: boolean("onboarding_completed").notNull().default(false),
+  onboardingChoice: text("onboarding_choice"),
+  /** Which experience the user is currently in — driver or owner */
+  activeMode: text("active_mode").notNull().default("driver"),
   /** Admin-imposed suspension — sessions are rejected while true */
   suspended: boolean("suspended").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

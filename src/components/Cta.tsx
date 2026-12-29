@@ -21,13 +21,13 @@ export function Cta() {
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <a
-              href="#market"
+              href="/explore"
               className="rounded-xl bg-accent px-7 py-3.5 font-extrabold text-night transition-transform hover:scale-[1.03]"
             >
               Find a Parking Space
             </a>
             <a
-              href="#list"
+              href="/onboarding"
               className="rounded-xl border-2 border-night-ink/30 px-7 py-3.5 font-extrabold text-night-ink transition-colors hover:bg-night-ink/10"
             >
               Start Listing Your Space

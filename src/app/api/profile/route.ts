@@ -17,6 +17,8 @@ export async function GET() {
     name: user.name,
     email: user.email,
     role: user.role,
+    activeMode: user.activeMode,
+    onboarded: user.onboarded,
     fullName: profile?.fullName ?? null,
     phone: profile?.phone ?? null,
     memberSince: profile?.createdAt ?? u?.createdAt ?? null,

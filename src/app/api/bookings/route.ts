@@ -8,12 +8,16 @@ import { createBooking, BookingError } from "@/lib/server/bookings";
 import { createRazorpayOrder, paymentsEnabled } from "@/lib/payments/razorpay";
 import { emails } from "@/lib/email";
 
-export async function GET() {
+export async function GET(request: Request) {
   if (!dbEnabled) return NextResponse.json({ error: "Database not configured" }, { status: 503 });
   const user = await getSessionUser();
   if (!user) return unauthorized();
+  // ?view=customer|owner overrides the account's active mode — driver pages
+  // always ask for their own bookings even while owner mode is active.
+  const view = new URL(request.url).searchParams.get("view");
+  const asOwner = view ? view === "owner" : user.activeMode === "owner";
   const { getUserBookings } = await import("@/lib/server/rewards");
-  const rows = await getUserBookings(user.id, user.role === "owner" ? "owner" : "customer");
+  const rows = await getUserBookings(user.id, asOwner ? "owner" : "customer");
   return NextResponse.json({ bookings: rows, sandbox: !paymentsEnabled });
 }
 
