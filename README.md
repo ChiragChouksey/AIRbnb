@@ -1,36 +1,124 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SpareBay
 
-## Getting Started
+Parking-space sharing marketplace — cinematic 3D city hero, driver marketplace,
+owner dashboard, driver dashboard, booking-count loyalty discounts (80/20
+post-discount revenue split), milestone gift vouchers, and a protected admin
+console (users, roles, bookings, payments, platform revenue).
 
-First, run the development server:
+## Stack
+
+- **Next.js 16** (App Router, Cache Components) · React 19 · TypeScript · Tailwind 4
+- **3D**: Three.js + React Three Fiber + Drei
+- **Database**: Neon PostgreSQL via `postgres.js` + **Drizzle ORM**
+- **Auth**: Better Auth (email + password, email-OTP verification, sessions)
+- **Email**: Resend (OTP, booking, payment, voucher notifications)
+- **Payments**: Razorpay (orders, signature verification, webhooks)
+- **Tests**: Vitest (`npm test`) — pricing split, loyalty cycle, milestones
+
+## Modes
+
+The app runs in **demo mode** when `DATABASE_URL` is not set — listings, bookings,
+rewards and dashboards use localStorage + seed data, clearly labelled "demo".
+
+With `DATABASE_URL` + auth/email/payment env vars set, the same UI switches to
+**live mode**: real accounts, OTP email verification, DB-backed listings,
+transactional bookings with overlap protection, Razorpay checkout, and
+DB-backed loyalty/voucher tracking.
+
+## Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # fill in values
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 1. Neon database
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Create a project at [neon.tech](https://neon.tech) → copy the **pooled**
+   connection string into `DATABASE_URL`.
+2. Apply migrations:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```bash
+   npm run db:migrate    # or: npx drizzle-kit push for quick dev setup
+   ```
 
-## Learn More
+   `drizzle/0001_seed_and_constraints.sql` seeds the loyalty config, milestone
+   rules and adds the booking-overlap exclusion constraint.
 
-To learn more about Next.js, take a look at the following resources:
+3. Import the demo catalogue (optional, dev only):
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   ```bash
+   curl -X POST http://localhost:3000/api/admin/seed \
+     -H "x-seed-secret: $SEED_SECRET"
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 2. Auth (Better Auth)
 
-## Deploy on Vercel
+- `BETTER_AUTH_SECRET` — `openssl rand -base64 32`
+- `BETTER_AUTH_URL` — public URL (Vercel sets this automatically)
+- Sign-up creates a `driver` profile. Promote to `owner`/`admin` in the DB:
+  `update profiles set role='owner' where user_id='…'`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 3. Email (Resend)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `RESEND_API_KEY` + `EMAIL_FROM` (verified domain).
+- `RESEND_WEBHOOK_SECRET` — Resend → Webhooks → `https://<domain>/api/email/webhook`,
+  events `email.delivered/bounced/complained/failed` — updates the
+  `email_logs` delivery status.
+- Without these, OTP/notification emails are logged server-side (`[email:dev]`)
+  and reported as not sent — nothing is faked.
+
+### 4. Razorpay
+
+- `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` — API credentials.
+- `RAZORPAY_WEBHOOK_SECRET` — set in Razorpay dashboard → Webhooks →
+  `https://<your-domain>/api/payments/razorpay/webhook`, events
+  `payment.captured` + `payment.failed`.
+- Without keys, checkout runs in labelled **sandbox mode** (booking confirms,
+  no real payment).
+
+## Booking & loyalty flow (live mode)
+
+1. `POST /api/bookings` → server validates availability/hours, locks the
+   listing row, checks overlap (transaction + Postgres exclusion constraint),
+   computes price server-side (owner charge + markup − loyalty discount),
+   creates a `pending` booking and a Razorpay order.
+2. Razorpay Checkout.js collects payment → `POST /api/payments/razorpay/verify`
+   validates the HMAC signature → booking `confirmed` + emails sent.
+   The webhook is the authoritative backstop and is idempotent.
+3. Owner marks complete → `POST /api/bookings/[id]/complete` runs one
+   transaction: status → completed, loyalty counter +1 (unique per booking),
+   commission ledger entry, milestone voucher issuance (PK-deduped),
+   notifications + voucher email.
+4. Pricing: owner charge + 25% markup = gross → loyalty discount → customer
+   pays → **80% owner / 20% SpareBay** split of the collected amount.
+5. Owner payouts are NOT automatic — admin scans `/api/admin/settlements`
+   for eligible bookings and tracks pending → processing → settled with
+   bank references in `/admin`.
+
+Only `completed` bookings advance the 10-position loyalty cycle
+(25% off at positions 4–5, 50% at 9–10). Owner payout always equals the
+owner's base charge — discounts are funded from platform margin.
+
+## Project layout
+
+```
+src/
+  app/            pages + API routes (auth, listings, bookings, payments, rewards, admin)
+  components/     UI (Marketplace, ListSpace, OwnerDashboard, RewardsDashboard, 3D city)
+  db/             Drizzle schema + Neon client
+  lib/            domain logic — pricing, rewards, booking (client demo) + server/ services
+  lib/payments/   Razorpay server + checkout.js client
+  lib/server/     config, pricing, bookings (tx), listings, rewards queries
+drizzle/          generated SQL migrations
+```
+
+## Scripts
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Dev server |
+| `npm run build` / `lint` | Production build / ESLint |
+| `npm run db:generate` | Regenerate SQL migrations from schema |
+| `npm run db:migrate` | Apply migrations to DATABASE_URL |
+| `npm run db:push` | Push schema directly (dev shortcut) |

@@ -3,6 +3,8 @@
 import { useState } from "react";
 import type { Marketplace } from "@/lib/useMarketplace";
 import type { SpaceType, SpotSize, VehicleType } from "@/lib/types";
+import { authClient } from "@/lib/auth-client";
+import { usePlatformMode } from "@/lib/client-api";
 import { Reveal } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 
@@ -41,6 +43,11 @@ const EMPTY_FORM = {
 export function ListSpace({ mk }: { mk: Marketplace }) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const { data: session } = authClient.useSession();
+  const platform = usePlatformMode();
+  const liveMode = platform.dbEnabled && !!session?.user;
 
   function toggleVehicle(v: VehicleType) {
     setForm((f) => ({
@@ -58,11 +65,55 @@ export function ListSpace({ mk }: { mk: Marketplace }) {
     }));
   }
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     const price = Number(form.price);
     if (!form.title || !price || form.vehicles.length === 0) return;
     const photos = form.photos.map((p) => p.trim()).filter(Boolean);
+    setError(null);
+
+    if (liveMode) {
+      setBusy(true);
+      try {
+        const res = await fetch("/api/listings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: form.title,
+            description: "Fresh listing — quiet spot, easy access. Details shared after booking.",
+            type: form.type,
+            vehicleTypes: form.vehicles,
+            pricePerHour: price,
+            pricePerDay: form.dailyPrice ? Number(form.dailyPrice) : null,
+            address: form.address || "Address shared after booking",
+            area: form.area || "Your neighbourhood",
+            city: "Mumbai",
+            distanceKm: 2.5,
+            amenities: photos.length ? ["Photos provided"] : [],
+            photos,
+            spotSize: form.size,
+            availableDays: form.days,
+            openTime: form.openTime || null,
+            closeTime: form.closeTime || null,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setError(data.error === "Insufficient permissions"
+            ? "Your account needs the owner role to list spaces — ask an admin to promote it."
+            : (data.error ?? "Could not create listing"));
+          return;
+        }
+      } finally {
+        setBusy(false);
+      }
+      setDone(true);
+      setForm(EMPTY_FORM);
+      setTimeout(() => setDone(false), 4000);
+      document.getElementById("market")?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+
     mk.addSpace({
       id: `custom-${Date.now().toString(36)}`,
       title: form.title,
@@ -111,12 +162,12 @@ export function ListSpace({ mk }: { mk: Marketplace }) {
           <SectionHeading
             eyebrow="For owners"
             title="Turn an empty spot into income."
-            subtitle="List your driveway, garage, or lot in minutes. Set your rate, availability and hours — drivers book instantly, you earn after each completed trip. SpareBay keeps a 10% service commission, shown upfront on every booking."
+            subtitle="List your driveway, garage, or lot in minutes. Set your rate, availability and hours — drivers book instantly, you earn after each completed trip. SpareBay adds a transparent 25% platform markup on your base price, shown upfront on every booking."
           />
           <ul className="mt-8 space-y-4">
             {[
               ["You set the price and availability windows", "Hourly or daily rates, open hours, and the days you're free."],
-              ["Transparent commission, always", "The exact owner payout is displayed before any booking confirms."],
+              ["Transparent pricing, always", "The exact owner payout is displayed before any booking confirms."],
               ["Payouts after trip completion", "Money moves when the parking session is marked complete."],
               ["Photos build trust", "Add up to 3 photos so drivers know exactly what they're booking."],
             ].map(([t, d]) => (
@@ -146,8 +197,15 @@ export function ListSpace({ mk }: { mk: Marketplace }) {
           >
             <h3 className="text-xl font-extrabold">List your space</h3>
             <p className="mb-6 text-xs text-ink/70">
-              Demo mode — listings are saved in this browser only.
+              {liveMode
+                ? "Live mode — this listing is saved to your account in the database."
+                : "Demo mode — listings are saved in this browser only. Sign in as an owner to publish to the live marketplace."}
             </p>
+            {error && (
+              <p className="mb-4 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-600">
+                {error}
+              </p>
+            )}
 
             <label className={label}>
               Title
@@ -324,9 +382,10 @@ export function ListSpace({ mk }: { mk: Marketplace }) {
 
             <button
               type="submit"
-              className="mt-7 w-full rounded-xl bg-brand px-5 py-4 font-extrabold text-card shadow-lg transition-all hover:scale-[1.01] hover:brightness-110"
+              disabled={busy}
+              className="mt-7 w-full rounded-xl bg-brand px-5 py-4 font-extrabold text-card shadow-lg transition-all hover:scale-[1.01] hover:brightness-110 disabled:opacity-50"
             >
-              Publish listing
+              {busy ? "Publishing…" : "Publish listing"}
             </button>
           </form>
         </Reveal>

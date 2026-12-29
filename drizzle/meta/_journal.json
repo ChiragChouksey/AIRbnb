@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798477092995,
+      "tag": "0000_funny_tomas",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798535083193,
+      "tag": "0002_settlement_and_email_logs",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798535696537,
+      "tag": "0003_settlements_reviews_email_delivery",
+      "breakpoints": true
+    }
+  ]
+}

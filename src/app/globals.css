@@ -122,3 +122,23 @@ body {
 .animate-pulse-ring {
   animation: pulse-ring 2.2s ease-out infinite;
 }
+
+/* Print: only the booking receipt is visible */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #sb-receipt,
+  #sb-receipt * {
+    visibility: visible;
+  }
+  #sb-receipt {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    border: none;
+    box-shadow: none;
+    color: #111;
+    background: #fff;
+  }
+}

@@ -57,7 +57,7 @@ export interface ParkingSpace {
   openTime?: string;
   closeTime?: string;
   spotSize?: SpotSize;
-  /** Supabase row id once persisted — null in local/seed mode */
+  /** Database row id once persisted — null in local/seed mode */
   ownerId?: string;
 }
 
@@ -72,10 +72,20 @@ export interface Booking extends BookingDraft {
   id: string;
   driverId?: string;
   status: "pending" | "confirmed" | "completed" | "cancelled";
+  /** Final amount the customer pays (after loyalty discount) */
   subtotal: number;
-  commission: number;
+  /** Owner's base parking charge (pre-markup) */
+  ownerCharge: number;
+  /** SpareBay platform markup (customer-facing uplift) */
+  markup: number;
+  /** Loyalty discount applied to the customer-facing price */
+  loyaltyDiscount: number;
+  /** Owner allocation — 80% of the amount actually collected */
   ownerPayout: number;
+  /** SpareBay allocation — 20% of the amount actually collected */
+  platformRevenue: number;
+  /** Loyalty cycle position this booking was made at (1-based) */
+  cyclePosition?: number;
   createdAt: string;
 }
 
-export const COMMISSION_RATE = 0.1;

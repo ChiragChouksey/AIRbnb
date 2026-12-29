@@ -17,7 +17,7 @@ const ITEMS = [
   {
     icon: "💰",
     title: "Transparent pricing",
-    body: "The full quote — including our 10% commission — is shown before you confirm. Live in this demo.",
+    body: "The full quote — owner charge, platform markup, any loyalty discount — is shown before you confirm. Live in this demo.",
     status: "live" as const,
   },
   {

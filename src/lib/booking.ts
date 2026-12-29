@@ -1,36 +1,32 @@
-import { COMMISSION_RATE, type BookingDraft, type ParkingSpace } from "./types";
+import { bookingHours } from "./booking-hours";
+import { buildPriceBreakdown, round2, type PriceBreakdown } from "./pricing";
+import type { BookingDraft, ParkingSpace } from "./types";
 
-export function round2(n: number) {
-  return Math.round(n * 100) / 100;
-}
+export { bookingHours, round2 };
+export type { PriceBreakdown };
 
-export function bookingHours(draft: BookingDraft): number | null {
-  const start = new Date(`${draft.date}T${draft.startTime}`);
-  const end = new Date(`${draft.date}T${draft.endTime}`);
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return null;
-  const hours = (end.getTime() - start.getTime()) / 3_600_000;
-  return hours > 0 ? hours : null;
-}
+export type Quote = PriceBreakdown;
 
-export interface Quote {
-  hours: number;
-  subtotal: number;
-  commission: number;
-  ownerPayout: number;
-}
-
-export function quoteBooking(space: ParkingSpace, draft: BookingDraft): Quote | null {
+/**
+ * Price a booking draft. `loyaltyDiscountRate` (0..1) comes from the
+ * rewards engine — pass 0 when rewards are disabled or unavailable.
+ */
+export function quoteBooking(
+  space: ParkingSpace,
+  draft: BookingDraft,
+  loyaltyDiscountRate = 0
+): Quote | null {
   const hours = bookingHours(draft);
   if (hours === null) return null;
-  if (space.pricePerDay !== null && hours >= 6) {
-    const days = Math.ceil(hours / 24);
-    const subtotal = space.pricePerDay * days;
-    const commission = round2(subtotal * COMMISSION_RATE);
-    return { hours, subtotal, commission, ownerPayout: round2(subtotal - commission) };
-  }
-  const subtotal = round2(space.pricePerHour * hours);
-  const commission = round2(subtotal * COMMISSION_RATE);
-  return { hours, subtotal, commission, ownerPayout: round2(subtotal - commission) };
+
+  const useDaily = space.pricePerDay !== null && hours >= 6;
+  return buildPriceBreakdown({
+    ownerUnitPrice: useDaily ? space.pricePerDay! : space.pricePerHour,
+    hours,
+    useDaily,
+    dailyPrice: useDaily ? space.pricePerDay : null,
+    loyaltyDiscountRate,
+  });
 }
 
 /** True when two bookings on the same date overlap in time. */

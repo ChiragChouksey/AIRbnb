@@ -1,10 +1,17 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Marketplace } from "@/lib/useMarketplace";
 import type { ParkingSpace, VehicleType } from "@/lib/types";
 import { bookingsOverlap, quoteBooking } from "@/lib/booking";
+import { bookingsUntilNextDiscount, discountLabel } from "@/lib/rewards";
+import { PRICING_CONFIG } from "@/lib/pricing";
+import { authClient } from "@/lib/auth-client";
+import { usePlatformMode } from "@/lib/client-api";
+import { openRazorpayCheckout } from "@/lib/razorpay-client";
+import { mapApiBooking, type DisplayBooking } from "@/lib/client-api";
+import type { LoyaltyConfig } from "@/lib/rewardsConfig";
 import { Reveal } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 import { bayPosition, BAY_COUNT } from "./city/ParkingLot";
@@ -344,23 +351,27 @@ function ListingModal({
             </div>
           )}
 
-          {/* reviews */}
-          {space.reviews && space.reviews.length > 0 && (
-            <div className="mt-6">
-              <h4 className="font-extrabold">Recent reviews</h4>
-              <div className="mt-3 space-y-3">
-                {space.reviews.map((r) => (
-                  <div key={r.id} className="rounded-xl border border-line p-4">
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm font-bold">{r.author}</p>
-                      <Stars rating={r.rating} />
+          {/* reviews — live DB listings fetch real reviews + submission form */}
+          {UUID_RE.test(space.id) ? (
+            <LiveReviews spaceId={space.id} />
+          ) : (
+            space.reviews && space.reviews.length > 0 && (
+              <div className="mt-6">
+                <h4 className="font-extrabold">Recent reviews</h4>
+                <div className="mt-3 space-y-3">
+                  {space.reviews.map((r) => (
+                    <div key={r.id} className="rounded-xl border border-line p-4">
+                      <div className="flex items-center justify-between">
+                        <p className="text-sm font-bold">{r.author}</p>
+                        <Stars rating={r.rating} />
+                      </div>
+                      <p className="mt-1 text-sm text-ink/60">{r.text}</p>
+                      <p className="mt-1 text-[11px] text-ink/60">{r.date}</p>
                     </div>
-                    <p className="mt-1 text-sm text-ink/60">{r.text}</p>
-                    <p className="mt-1 text-[11px] text-ink/60">{r.date}</p>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
+            )
           )}
 
           {/* booking */}
@@ -373,6 +384,112 @@ function ListingModal({
   );
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+interface LiveReview {
+  id: string;
+  author: string;
+  rating: number;
+  text: string;
+  date: string;
+}
+
+/** Live reviews + submission form for DB-backed listings. */
+function LiveReviews({ spaceId }: { spaceId: string }) {
+  const platform = usePlatformMode();
+  const { data: session } = authClient.useSession();
+  const [reviews, setReviews] = useState<LiveReview[] | null>(null);
+  const [rating, setRating] = useState(5);
+  const [text, setText] = useState("");
+  const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
+  const [error, setError] = useState("");
+
+  const load = () =>
+    fetch(`/api/listings/${spaceId}`)
+      .then((r) => r.json())
+      .then((d) => setReviews(d.reviews ?? []))
+      .catch(() => setReviews([]));
+
+  useEffect(() => {
+    if (platform.dbEnabled) void load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [platform.dbEnabled, spaceId]);
+
+  async function submit() {
+    setState("sending");
+    setError("");
+    const r = await fetch("/api/reviews", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ spaceId, rating, text }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) {
+      setState("done");
+      setText("");
+      void load();
+    } else {
+      setState("error");
+      setError(d.error ?? "Could not submit review");
+    }
+  }
+
+  return (
+    <div className="mt-6">
+      <h4 className="font-extrabold">Reviews</h4>
+      {reviews === null ? (
+        <p className="mt-3 text-sm text-ink/60">Loading reviews…</p>
+      ) : reviews.length === 0 ? (
+        <p className="mt-3 text-sm text-ink/60">No reviews yet — be the first after a completed booking.</p>
+      ) : (
+        <div className="mt-3 space-y-3">
+          {reviews.map((r) => (
+            <div key={r.id} className="rounded-xl border border-line p-4">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-bold">{r.author}</p>
+                <Stars rating={r.rating} />
+              </div>
+              <p className="mt-1 text-sm text-ink/60">{r.text}</p>
+              <p className="mt-1 text-[11px] text-ink/60">{r.date}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {platform.dbEnabled && session?.user && state !== "done" && (
+        <div className="mt-4 rounded-xl border border-line p-4">
+          <p className="text-sm font-bold">Write a review</p>
+          <p className="mt-0.5 text-[11px] text-ink/60">Only customers with a completed booking at this space can review.</p>
+          <div className="mt-3 flex items-center gap-1">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button key={n} onClick={() => setRating(n)} aria-label={`${n} stars`} className={`text-2xl transition ${n <= rating ? "text-star" : "text-ink/25"}`}>
+                ★
+              </button>
+            ))}
+          </div>
+          <textarea
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            rows={3}
+            maxLength={1000}
+            placeholder="How was the space?"
+            className="mt-3 w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-brand"
+          />
+          {state === "error" && <p className="mt-2 text-xs font-bold text-red-500">{error}</p>}
+          <button
+            onClick={submit}
+            disabled={state === "sending" || text.trim().length < 4}
+            className="mt-3 rounded-lg bg-brand px-4 py-2 text-xs font-extrabold text-card transition hover:brightness-110 disabled:opacity-50"
+          >
+            {state === "sending" ? "Submitting…" : "Submit review"}
+          </button>
+        </div>
+      )}
+      {state === "done" && <p className="mt-3 text-xs font-bold text-free">Review submitted — thanks!</p>}
+    </div>
+  );
+}
+
 /* ---------------- Booking panel + confirmation ---------------- */
 
 function BookingPanel({ space, mk, compact = false }: { space: ParkingSpace; mk: Marketplace; compact?: boolean }) {
@@ -380,15 +497,134 @@ function BookingPanel({ space, mk, compact = false }: { space: ParkingSpace; mk:
   const [from, setFrom] = useState("10:00");
   const [to, setTo] = useState("12:00");
   const [message, setMessage] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
-  const [confirmed, setConfirmed] = useState<import("@/lib/types").Booking | null>(null);
+  const [confirmed, setConfirmed] = useState<DisplayBooking | null>(null);
   const [booking, setBooking] = useState(false);
+  const [sandboxMode, setSandboxMode] = useState(false);
+
+  const { data: session } = authClient.useSession();
+  const platform = usePlatformMode();
+  const liveMode = platform.dbEnabled && !!session?.user;
+
+  // Server-side bookings + rewards rate when live
+  const [liveBookings, setLiveBookings] = useState<DisplayBooking[]>([]);
+  const [liveRate, setLiveRate] = useState(0);
+  const [liveCompleted, setLiveCompleted] = useState(0);
+
+  const refreshLive = async () => {
+    const [bRes, rRes] = await Promise.all([
+      fetch("/api/bookings").then((r) => r.json()).catch(() => ({ bookings: [] })),
+      fetch("/api/rewards").then((r) => r.json()).catch(() => null),
+    ]);
+    setLiveBookings(((bRes.bookings ?? []) as Record<string, unknown>[]).map(mapApiBooking));
+    if (rRes?.nextDiscountRate !== undefined) setLiveRate(Number(rRes.nextDiscountRate));
+    if (rRes?.completedBookings !== undefined) setLiveCompleted(Number(rRes.completedBookings));
+  };
+
+  useEffect(() => {
+    const id = setTimeout(() => {
+      if (liveMode) void refreshLive();
+    }, 0);
+    return () => clearTimeout(id);
+     
+  }, [liveMode, space.id]);
+
+  const completedCount = liveMode ? liveCompleted : mk.completedCount;
+  const nextRate = liveMode ? liveRate : mk.nextDiscountRate;
+  const loyaltyCfg: LoyaltyConfig =
+    liveMode && platform.config
+      ? {
+          enabled: platform.config.loyaltyEnabled ?? true,
+          cycleLength: platform.config.cycleLength ?? 10,
+          discountByCyclePosition: Object.fromEntries(
+            Object.entries(platform.config.discountSchedule ?? {}).map(([k, v]) => [Number(k), v])
+          ),
+          milestones: [],
+          vouchersEnabled: platform.config.vouchersEnabled ?? true,
+        }
+      : mk.loyaltyConfig;
+
+  async function serverReserve() {
+    setBooking(true);
+    setMessage(null);
+    const start = new Date(`${date}T${from}:00`);
+    const end = new Date(`${date}T${to}:00`);
+    try {
+      const res = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ spaceId: space.id, start: start.toISOString(), end: end.toISOString() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setMessage({ kind: "err", text: data.error ?? "Booking failed — please try again." });
+        return;
+      }
+
+      if (data.payment) {
+        // Real Razorpay checkout
+        const result = await openRazorpayCheckout({
+          keyId: data.payment.keyId,
+          orderId: data.payment.orderId,
+          amountPaise: data.payment.amount,
+          description: `${space.title} · parking`,
+          email: session?.user?.email,
+        });
+        if (!result.paid) {
+          setMessage({ kind: "err", text: "Payment cancelled — the booking expires if left unpaid." });
+          void refreshLive();
+          return;
+        }
+        const v = await fetch("/api/payments/razorpay/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            bookingId: data.booking.id,
+            orderId: result.orderId,
+            paymentId: result.paymentId,
+            signature: result.signature,
+          }),
+        });
+        const vd = await v.json();
+        if (!v.ok) {
+          setMessage({ kind: "err", text: vd.error ?? "Payment verification failed." });
+          void refreshLive();
+          return;
+        }
+        setConfirmed(mapApiBooking(vd.booking ?? data.booking));
+        setSandboxMode(false);
+      } else {
+        // Sandbox mode — no payment gateway configured
+        setConfirmed(mapApiBooking(data.booking));
+        setSandboxMode(true);
+        setMessage({ kind: "ok", text: "Sandbox checkout — booking confirmed without a real payment." });
+      }
+      void refreshLive();
+    } catch {
+      setMessage({ kind: "err", text: "Network error — please try again." });
+    } finally {
+      setBooking(false);
+    }
+  }
+
+  async function apiCancel(id: string) {
+    await fetch(`/api/bookings/${id}/cancel`, { method: "POST" });
+    void refreshLive();
+  }
+
+  async function apiComplete(id: string) {
+    await fetch(`/api/bookings/${id}/complete`, { method: "POST" });
+    void refreshLive();
+  }
 
   const draft = useMemo(
     () => ({ spaceId: space.id, date, startTime: from, endTime: to }),
     [space.id, date, from, to]
   );
 
-  const quote = useMemo(() => quoteBooking(space, draft), [space, draft]);
+  const quote = useMemo(
+    () => quoteBooking(space, draft, nextRate),
+    [space, draft, nextRate]
+  );
   const conflict = useMemo(
     () =>
       mk.bookings.some(
@@ -396,8 +632,15 @@ function BookingPanel({ space, mk, compact = false }: { space: ParkingSpace; mk:
           b.spaceId === space.id &&
           b.status !== "cancelled" &&
           bookingsOverlap(b, draft)
-      ),
-    [mk.bookings, space.id, draft]
+      ) ||
+      (liveMode &&
+        liveBookings.some(
+          (b) =>
+            b.spaceId === space.id &&
+            b.status !== "cancelled" &&
+            bookingsOverlap(b, draft)
+        )),
+    [mk.bookings, liveBookings, liveMode, space.id, draft]
   );
 
   // availability window check (demo)
@@ -406,7 +649,9 @@ function BookingPanel({ space, mk, compact = false }: { space: ParkingSpace; mk:
     return from < space.openTime || to > space.closeTime;
   }, [space.openTime, space.closeTime, from, to]);
 
-  const myBookings = mk.bookingsForSpace(space.id);
+  const shownBookings: DisplayBooking[] = liveMode
+    ? liveBookings.filter((b) => b.spaceId === space.id)
+    : mk.bookingsForSpace(space.id);
 
   async function reserve() {
     if (!quote) {
@@ -419,6 +664,10 @@ function BookingPanel({ space, mk, compact = false }: { space: ParkingSpace; mk:
     }
     if (outsideHours) {
       setMessage({ kind: "err", text: `This space is only available ${space.openTime}–${space.closeTime}.` });
+      return;
+    }
+    if (liveMode) {
+      await serverReserve();
       return;
     }
     setBooking(true);
@@ -464,24 +713,65 @@ function BookingPanel({ space, mk, compact = false }: { space: ParkingSpace; mk:
         </label>
       </div>
 
+      {/* loyalty banner */}
+      {loyaltyCfg.enabled && (
+        <div
+          className={`mt-4 flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold ${
+            quote && quote.loyaltyDiscount > 0
+              ? "border-accent/60 bg-accent/10 text-ink"
+              : "border-line bg-bg/70 text-ink/70"
+          }`}
+        >
+          <span className="text-base leading-none">🎁</span>
+          <span>
+            {quote && quote.loyaltyDiscount > 0 ? (
+              <>
+                You&apos;re on booking #{completedCount + 1} — enjoy{" "}
+                <strong>{discountLabel(nextRate)} off</strong> thanks to SpareBay
+                loyalty. The final payment is shared 80% to the owner and
+                20% to SpareBay.
+              </>
+            ) : nextRate > 0 ? null : (
+              <>
+                {completedCount} completed booking{completedCount === 1 ? "" : "s"} — complete{" "}
+                <strong>{bookingsUntilNextDiscount(completedCount, loyaltyCfg)}</strong> more
+                to unlock your next loyalty discount.
+              </>
+            )}
+          </span>
+        </div>
+      )}
+
       <div className="mt-4 rounded-xl bg-bg p-4 text-sm">
         {quote ? (
           <dl className="space-y-1.5">
             <div className="flex justify-between">
-              <dt className="text-ink/60">{quote.hours}h × ₹{space.pricePerHour}</dt>
-              <dd className="font-semibold">₹{quote.subtotal}</dd>
+              <dt className="text-ink/60">
+                Parking ({quote.hours}h × owner rate ₹{space.pricePerHour})
+              </dt>
+              <dd className="font-semibold">₹{quote.ownerCharge}</dd>
             </div>
             <div className="flex justify-between text-ink/60">
-              <dt>SpareBay commission (10%)</dt>
-              <dd>₹{quote.commission}</dd>
+              <dt>SpareBay platform markup ({Math.round(PRICING_CONFIG.markupRate * 100)}%)</dt>
+              <dd>₹{quote.markup}</dd>
             </div>
+            {quote.loyaltyDiscount > 0 && (
+              <div className="flex justify-between font-semibold text-free">
+                <dt>Loyalty discount ({Math.round(quote.discountRate * 100)}%)</dt>
+                <dd>−₹{quote.loyaltyDiscount}</dd>
+              </div>
+            )}
             <div className="flex justify-between border-t border-line pt-1.5 font-extrabold">
               <dt>You pay</dt>
-              <dd className="text-brand">₹{quote.subtotal}</dd>
+              <dd className="text-brand">₹{quote.customerPays}</dd>
             </div>
             <div className="flex justify-between text-xs text-ink/70">
-              <dt>Owner receives</dt>
+              <dt>Owner allocation (80%)</dt>
               <dd>₹{quote.ownerPayout}</dd>
+            </div>
+            <div className="flex justify-between text-[11px] text-ink/60">
+              <dt>SpareBay allocation (20%)</dt>
+              <dd>₹{quote.platformRevenue}</dd>
             </div>
           </dl>
         ) : (
@@ -524,18 +814,58 @@ function BookingPanel({ space, mk, compact = false }: { space: ParkingSpace; mk:
         </p>
       )}
 
-      {myBookings.length > 0 && (
+      {shownBookings.length > 0 && (
         <div className="mt-5 border-t border-line pt-4">
           <p className="text-xs font-extrabold tracking-widest text-ink/70 uppercase">Your bookings here</p>
           <ul className="mt-2 space-y-2">
-            {myBookings.map((b) => (
+            {shownBookings.map((b) => (
               <li key={b.id} className="flex items-center justify-between rounded-lg bg-bg px-3 py-2 text-sm">
                 <span>
                   {b.date} · {b.startTime}–{b.endTime} · ₹{b.subtotal}
+                  {b.status === "pending" && (
+                    <span className="ml-2 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-extrabold text-amber-700 uppercase">
+                      Awaiting payment
+                    </span>
+                  )}
+                  {b.status === "completed" && (
+                    <span className="ml-2 rounded-full bg-free/15 px-2 py-0.5 text-[10px] font-extrabold text-free uppercase">
+                      Completed
+                    </span>
+                  )}
                 </span>
-                <button onClick={() => mk.cancelBooking(b.id)} className="text-xs font-bold text-brand hover:underline">
-                  Cancel
-                </button>
+                <span className="flex gap-2">
+                  {liveMode ? (
+                    <>
+                      {b.status === "confirmed" && b.apiOwnerId === session?.user?.id && (
+                        <button onClick={() => apiComplete(b.id)} className="text-xs font-bold text-free hover:underline" title="Mark parking session complete — counts toward loyalty">
+                          Complete
+                        </button>
+                      )}
+                      {(b.status === "pending" || b.status === "confirmed") && (
+                        <button onClick={() => apiCancel(b.id)} className="text-xs font-bold text-brand hover:underline">
+                          Cancel
+                        </button>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      {b.status === "confirmed" && (
+                        <button
+                          onClick={() => mk.updateBookingStatus(b.id, "completed")}
+                          className="text-xs font-bold text-free hover:underline"
+                          title="Demo: mark parking session complete — counts toward loyalty"
+                        >
+                          Complete
+                        </button>
+                      )}
+                      {b.status !== "cancelled" && b.status !== "completed" && (
+                        <button onClick={() => mk.cancelBooking(b.id)} className="text-xs font-bold text-brand hover:underline">
+                          Cancel
+                        </button>
+                      )}
+                    </>
+                  )}
+                </span>
               </li>
             ))}
           </ul>
@@ -570,13 +900,26 @@ function BookingPanel({ space, mk, compact = false }: { space: ParkingSpace; mk:
               </motion.div>
               <h3 className="mt-4 text-2xl font-extrabold">You&apos;re parked in.</h3>
               <p className="mt-2 text-sm text-ink/60">
-                Demo reservation confirmed — no payment was taken and nothing was
-                charged. Show this reference at the space.
+                {sandboxMode
+                  ? "Sandbox checkout — booking confirmed without a real payment. Show this reference at the space."
+                  : liveMode
+                    ? "Payment verified — your reservation is confirmed. Show this reference at the space."
+                    : "Demo reservation confirmed — no payment was taken and nothing was charged. Show this reference at the space."}
               </p>
+              {sandboxMode && (
+                <p className="mt-2 rounded-lg bg-amber-500/15 px-3 py-1.5 text-[11px] font-extrabold tracking-wide text-amber-700 uppercase">
+                  Sandbox mode — Razorpay keys not configured
+                </p>
+              )}
               <div className="mt-5 rounded-xl bg-bg p-4 text-left text-sm">
                 <div className="flex justify-between py-1"><span className="text-ink/70">Space</span><span className="font-bold">{space.title}</span></div>
                 <div className="flex justify-between py-1"><span className="text-ink/70">When</span><span className="font-bold">{confirmed.date} · {confirmed.startTime}–{confirmed.endTime}</span></div>
-                <div className="flex justify-between py-1"><span className="text-ink/70">Total</span><span className="font-bold text-brand">₹{confirmed.subtotal}</span></div>
+                <div className="flex justify-between py-1"><span className="text-ink/70">Parking charge</span><span className="font-bold">₹{confirmed.ownerCharge}</span></div>
+                <div className="flex justify-between py-1"><span className="text-ink/70">Platform markup</span><span className="font-bold">₹{confirmed.markup}</span></div>
+                {confirmed.loyaltyDiscount > 0 && (
+                  <div className="flex justify-between py-1"><span className="font-bold text-free">Loyalty discount</span><span className="font-bold text-free">−₹{confirmed.loyaltyDiscount}</span></div>
+                )}
+                <div className="flex justify-between py-1"><span className="text-ink/70">Total paid</span><span className="font-bold text-brand">₹{confirmed.subtotal}</span></div>
                 <div className="flex justify-between py-1"><span className="text-ink/70">Reference</span><span className="font-mono text-xs font-bold">{confirmed.id.toUpperCase()}</span></div>
               </div>
               <button
@@ -602,10 +945,27 @@ export function Marketplace({ mk }: { mk: Marketplace }) {
   const [query, setQuery] = useState("");
   const [detailId, setDetailId] = useState<string | null>(null);
 
+  // Live mode: listings come from Neon when the DB is configured.
+  const platform = usePlatformMode();
+  const [dbSpaces, setDbSpaces] = useState<ParkingSpace[] | null>(null);
+  useEffect(() => {
+    if (!platform.dbEnabled) return;
+    fetch("/api/listings")
+      .then((r) => r.json())
+      .then((d) => {
+        if (Array.isArray(d.spaces)) setDbSpaces(d.spaces as ParkingSpace[]);
+      })
+      .catch(() => {});
+  }, [platform.dbEnabled]);
+
+  const spaces = dbSpaces ?? mk.spaces;
+  const selectedSpace =
+    mk.selectedSpace ?? spaces.find((s) => s.id === mk.selectedSpaceId) ?? null;
+
   const filtered = useMemo(() => {
     const max = PRICE_FILTERS.find((p) => p.id === price)?.max ?? Infinity;
     const q = query.trim().toLowerCase();
-    let list = mk.spaces.filter((s) => {
+    let list = spaces.filter((s) => {
       if (vehicle !== "all" && !s.vehicle.includes(vehicle)) return false;
       if (s.pricePerHour > max) return false;
       if (
@@ -623,9 +983,9 @@ export function Marketplace({ mk }: { mk: Marketplace }) {
           : b.rating - a.rating
     );
     return list;
-  }, [mk.spaces, vehicle, price, sort, query]);
+  }, [spaces, vehicle, price, sort, query]);
 
-  const detailSpace = detailId ? mk.spaces.find((s) => s.id === detailId) ?? null : null;
+  const detailSpace = detailId ? spaces.find((s) => s.id === detailId) ?? null : null;
 
   return (
     <section id="market" className="relative px-5 py-24 md:px-[6vw]">
@@ -703,7 +1063,7 @@ export function Marketplace({ mk }: { mk: Marketplace }) {
                   <SpaceCard
                     key={s.id}
                     space={s}
-                    selected={mk.selectedSpace?.id === s.id}
+                    selected={selectedSpace?.id === s.id}
                     onSelect={() => mk.selectSpace(s.id)}
                     onDetails={() => setDetailId(s.id)}
                   />
@@ -728,17 +1088,17 @@ export function Marketplace({ mk }: { mk: Marketplace }) {
           <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
             <Reveal delay={180}>
               <BayMinimap
-                spaces={mk.spaces}
-                selectedSpaceId={mk.selectedSpace?.id ?? null}
+                spaces={spaces}
+                selectedSpaceId={selectedSpace?.id ?? null}
                 onSelect={(id) => {
                   mk.selectSpace(id);
                   if (id) setDetailId(null);
                 }}
               />
             </Reveal>
-            {mk.selectedSpace ? (
+            {selectedSpace ? (
               <Reveal delay={220}>
-                <BookingPanel space={mk.selectedSpace} mk={mk} />
+                <BookingPanel space={selectedSpace} mk={mk} />
               </Reveal>
             ) : (
               <Reveal delay={220}>

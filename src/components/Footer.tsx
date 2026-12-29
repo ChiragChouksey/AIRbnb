@@ -12,7 +12,9 @@ export function Footer() {
           <a href="#how" className="hover:text-ink">How it works</a>
           <a href="#market" className="hover:text-ink">Marketplace</a>
           <a href="#list" className="hover:text-ink">List a space</a>
+          <a href="/dashboard" className="hover:text-ink">Driver dashboard</a>
           <a href="/owner" className="hover:text-ink">Owner dashboard</a>
+          <a href="/rewards" className="hover:text-ink">Rewards</a>
           <a href="/login" className="hover:text-ink">Sign in</a>
         </div>
       </div>

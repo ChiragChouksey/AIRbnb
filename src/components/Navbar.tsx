@@ -8,6 +8,8 @@ const links = [
   { href: "#how", label: "How It Works" },
   { href: "#list", label: "List Your Space" },
   { href: "#trust", label: "About" },
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/rewards", label: "Rewards" },
 ];
 
 export function Navbar() {
