@@ -1,7 +1,7 @@
 import { OwnerShell } from "@/components/shell/AppShell";
 import { OwnerEarnings } from "@/components/owner/OwnerEarnings";
 
-export const metadata = { title: "Earnings — SpareBay" };
+export const metadata = { title: "Earnings — Shriway" };
 
 export default function Page() {
   return (

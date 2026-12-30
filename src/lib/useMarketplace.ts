@@ -8,9 +8,9 @@ import type { LoyaltyConfig } from "./rewardsConfig";
 import { DEFAULT_LOYALTY_CONFIG } from "./rewardsConfig";
 import { cyclePosition, discountRateForNextBooking } from "./rewards";
 
-const BOOKINGS_KEY = "sparebay.bookings.v1";
-const LISTINGS_KEY = "sparebay.listings.v1";
-export const REWARDS_CONFIG_KEY = "sparebay.rewards.config.v1";
+const BOOKINGS_KEY = "shriway.bookings.v1";
+const LISTINGS_KEY = "shriway.listings.v1";
+export const REWARDS_CONFIG_KEY = "shriway.rewards.config.v1";
 
 function load<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;

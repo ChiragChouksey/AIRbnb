@@ -1,7 +1,7 @@
 import { DriverShell } from "@/components/shell/AppShell";
 import { DriverBookings } from "@/components/driver/DriverBookings";
 
-export const metadata = { title: "My bookings — SpareBay" };
+export const metadata = { title: "My bookings — Shriway" };
 
 export default function Page() {
   return (

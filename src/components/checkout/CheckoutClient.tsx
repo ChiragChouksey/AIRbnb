@@ -157,7 +157,7 @@ export function CheckoutClient({ bookingId }: { bookingId: string }) {
         <section className="rounded-2xl border border-line bg-card p-6 shadow-card">
           <h2 className="font-extrabold">Payment method</h2>
           <p className="mt-1 text-xs text-ink/60">
-            All methods are processed securely inside Razorpay Checkout — SpareBay never sees your card, UPI PIN or banking credentials.
+            All methods are processed securely inside Razorpay Checkout — Shriway never sees your card, UPI PIN or banking credentials.
           </p>
           <div className="mt-5 space-y-2.5">
             {METHODS.map((m) => (
@@ -227,7 +227,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <main className="min-h-screen bg-bg px-5 py-10">
       <div className="mx-auto max-w-6xl">
-        <Link href="/" className="text-xl font-extrabold tracking-tight">Spare<span className="text-brand">Bay</span></Link>
+        <Link href="/" className="text-xl font-extrabold tracking-tight">Shri<span className="text-brand">way</span></Link>
         <div className="mt-6">{children}</div>
       </div>
     </main>

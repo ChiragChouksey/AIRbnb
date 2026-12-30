@@ -6,7 +6,7 @@ import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { BookingPanel, LiveReviews, Stars } from "./Marketplace";
 import { useMarketplace } from "@/lib/useMarketplace";
-import { SEED_SPACES } from "@/lib/data";
+import { SEED_SPACES, FALLBACK_SPACE_PHOTO } from "@/lib/data";
 import type { ParkingSpace } from "@/lib/types";
 
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -76,7 +76,14 @@ export function ParkingDetail({ id }: { id: string }) {
         <div className="relative mt-4 aspect-[16/8] overflow-hidden rounded-3xl border border-line bg-ink/10">
           {photos[photo] ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={photos[photo]} alt={space.title} className="h-full w-full object-cover" />
+            <img
+              src={photos[photo]}
+              alt={space.title}
+              className="h-full w-full object-cover"
+              onError={(e) => {
+                e.currentTarget.src = FALLBACK_SPACE_PHOTO;
+              }}
+            />
           ) : (
             <div className="flex h-full items-center justify-center text-7xl">🅿️</div>
           )}

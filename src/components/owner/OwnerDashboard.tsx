@@ -181,7 +181,7 @@ function OwnerDashboardLive() {
       <div className="mx-auto max-w-6xl">
         <header className="flex flex-wrap items-center gap-4">
           <Link href="/" className="text-xl font-extrabold tracking-tight">
-            Spare<span className="text-brand">Bay</span>
+            Shri<span className="text-brand">way</span>
           </Link>
           <span className="rounded-full bg-free/15 px-3 py-1 text-xs font-extrabold tracking-wide text-free uppercase">
             Owner dashboard · live
@@ -366,7 +366,7 @@ function OwnerDashboardDemo() {
         {/* header */}
         <header className="flex flex-wrap items-center gap-4">
           <Link href="/" className="text-xl font-extrabold tracking-tight">
-            Spare<span className="text-brand">Bay</span>
+            Shri<span className="text-brand">way</span>
           </Link>
           <span className="rounded-full bg-accent/20 px-3 py-1 text-xs font-extrabold tracking-wide text-ink/70 uppercase">
             Owner dashboard · demo
@@ -509,7 +509,7 @@ function OwnerDashboardDemo() {
         </div>
 
         <p className="mt-8 text-center text-xs text-ink/60">
-          SpareBay owner demo — authentication, payouts and persistent analytics
+          Shriway owner demo — authentication, payouts and persistent analytics
           ship with the database backend.
         </p>
       </div>

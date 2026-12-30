@@ -1,7 +1,7 @@
 import { DriverShell } from "@/components/shell/AppShell";
 import { HelpPanel } from "@/components/account/HelpPanel";
 
-export const metadata = { title: "Help & support — SpareBay" };
+export const metadata = { title: "Help & support — Shriway" };
 
 export default function Page() {
   return (

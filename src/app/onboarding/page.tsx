@@ -74,12 +74,12 @@ export default function OnboardingPage() {
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgb(245_158_11/0.08),transparent_50%),radial-gradient(circle_at_80%_80%,rgb(31_79_216/0.08),transparent_50%)]" />
       <div className="relative w-full max-w-3xl">
         <div className="text-center">
-          <p className="text-xs font-extrabold tracking-[0.3em] text-brand uppercase">Welcome to SpareBay</p>
+          <p className="text-xs font-extrabold tracking-[0.3em] text-brand uppercase">Welcome to Shriway</p>
           <h1 className="mt-3 text-4xl font-extrabold tracking-tight md:text-5xl">
             What would you like to do?
           </h1>
           <p className="mx-auto mt-3 max-w-md text-ink/60">
-            Choose how you want to use SpareBay. You can access both experiences later.
+            Choose how you want to use Shriway. You can access both experiences later.
           </p>
         </div>
 

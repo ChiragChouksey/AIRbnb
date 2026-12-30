@@ -13,7 +13,7 @@ import {
   type IssuedVoucher,
 } from "./rewards";
 
-const VOUCHERS_KEY = "sparebay.vouchers.v1";
+const VOUCHERS_KEY = "shriway.vouchers.v1";
 /** Demo customer — replaced by the auth user id when accounts are enabled. */
 const CUSTOMER_KEY = "demo-driver";
 

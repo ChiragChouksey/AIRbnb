@@ -16,7 +16,7 @@ import type { LoyaltyConfig } from "@/lib/rewardsConfig";
 import { Reveal } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 import { bayPosition, BAY_COUNT } from "./city/ParkingLot";
-import { OCCUPIED_BAY_INDICES } from "@/lib/data";
+import { OCCUPIED_BAY_INDICES, FALLBACK_SPACE_PHOTO } from "@/lib/data";
 
 const VEHICLE_FILTERS: { id: VehicleType | "all"; label: string }[] = [
   { id: "all", label: "All vehicles" },
@@ -75,6 +75,9 @@ function SpaceCard({
               alt={space.title}
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
               loading="lazy"
+              onError={(e) => {
+                e.currentTarget.src = FALLBACK_SPACE_PHOTO;
+              }}
             />
           ) : (
             <div className="flex h-full items-center justify-center text-4xl">🅿️</div>
@@ -530,9 +533,9 @@ export function BookingPanel({ space, mk, compact = false }: { space: ParkingSpa
             {quote && quote.loyaltyDiscount > 0 ? (
               <>
                 You&apos;re on booking #{completedCount + 1} — enjoy{" "}
-                <strong>{discountLabel(nextRate)} off</strong> thanks to SpareBay
+                <strong>{discountLabel(nextRate)} off</strong> thanks to Shriway
                 loyalty. The final payment is shared 80% to the owner and
-                20% to SpareBay.
+                20% to Shriway.
               </>
             ) : nextRate > 0 ? null : (
               <>
@@ -555,7 +558,7 @@ export function BookingPanel({ space, mk, compact = false }: { space: ParkingSpa
               <dd className="font-semibold">₹{quote.ownerCharge}</dd>
             </div>
             <div className="flex justify-between text-ink/60">
-              <dt>SpareBay platform markup ({Math.round(PRICING_CONFIG.markupRate * 100)}%)</dt>
+              <dt>Shriway platform markup ({Math.round(PRICING_CONFIG.markupRate * 100)}%)</dt>
               <dd>₹{quote.markup}</dd>
             </div>
             {quote.loyaltyDiscount > 0 && (
@@ -573,7 +576,7 @@ export function BookingPanel({ space, mk, compact = false }: { space: ParkingSpa
               <dd>₹{quote.ownerPayout}</dd>
             </div>
             <div className="flex justify-between text-[11px] text-ink/60">
-              <dt>SpareBay allocation (20%)</dt>
+              <dt>Shriway allocation (20%)</dt>
               <dd>₹{quote.platformRevenue}</dd>
             </div>
           </dl>

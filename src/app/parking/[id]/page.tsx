@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { ParkingDetail } from "@/components/ParkingDetail";
 
-export const metadata = { title: "Parking space — SpareBay" };
+export const metadata = { title: "Parking space — Shriway" };
 
 export default function ParkingPage({ params }: { params: Promise<{ id: string }> }) {
   return (

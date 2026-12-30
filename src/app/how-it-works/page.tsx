@@ -4,7 +4,7 @@ import { Trust } from "@/components/Trust";
 import { Cta } from "@/components/Cta";
 import { Footer } from "@/components/Footer";
 
-export const metadata = { title: "How it works — SpareBay" };
+export const metadata = { title: "How it works — Shriway" };
 
 const STEPS = [
   {
@@ -39,7 +39,7 @@ export default function HowItWorksPage() {
           Parking, peer-to-peer — in four steps.
         </h1>
         <p className="mt-4 max-w-xl text-lg text-ink/60">
-          SpareBay connects drivers who need parking with owners who have space to spare.
+          Shriway connects drivers who need parking with owners who have space to spare.
         </p>
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s) => (

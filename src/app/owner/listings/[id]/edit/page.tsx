@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { OwnerShell } from "@/components/shell/AppShell";
 import { OwnerListingForm } from "@/components/owner/OwnerListingForm";
 
-export const metadata = { title: "Edit listing — SpareBay" };
+export const metadata = { title: "Edit listing — Shriway" };
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   return (

@@ -287,7 +287,7 @@ export default function AdminPage() {
       <div className="mx-auto max-w-4xl">
         <header className="flex flex-wrap items-center gap-4">
           <Link href="/" className="text-xl font-extrabold tracking-tight">
-            Spare<span className="text-brand">Bay</span>
+            Shri<span className="text-brand">way</span>
           </Link>
           <span className={`rounded-full px-3 py-1 text-xs font-extrabold tracking-wide uppercase ${
             liveAdmin ? "bg-free/15 text-free" : "bg-red-500/15 text-red-600"
@@ -599,7 +599,7 @@ export default function AdminPage() {
             <p className="mt-2 text-sm text-ink/60">
               The customer-facing price is discounted first, then the
               collected amount is shared 80% to the owner and 20% to
-              SpareBay. A hard promo-budget cap (max discount spend per month)
+              Shriway. A hard promo-budget cap (max discount spend per month)
               is configured server-side in production and is not yet exposed
               in this demo.
             </p>

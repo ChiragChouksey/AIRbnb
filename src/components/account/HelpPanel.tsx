@@ -21,11 +21,11 @@ const TOPICS = [
   },
   {
     title: "Settlements",
-    body: "Owner earnings are tracked as allocations first and bank payouts second. Settlement status is managed by the SpareBay team — see Settlements for progress.",
+    body: "Owner earnings are tracked as allocations first and bank payouts second. Settlement status is managed by the Shriway team — see Settlements for progress.",
   },
   {
     title: "Account & security",
-    body: "Your email is verified by a one-time code at signup. Never share your OTP or password — SpareBay staff will never ask for them.",
+    body: "Your email is verified by a one-time code at signup. Never share your OTP or password — Shriway staff will never ask for them.",
   },
 ];
 
@@ -36,7 +36,7 @@ export function HelpPanel() {
         <h2 className="font-extrabold">Help & Support</h2>
         <p className="mt-2 text-sm text-ink/60">
           Quick answers for the most common questions. For anything else, reach the team at{" "}
-          <a href="mailto:hello@sparebay.app" className="font-bold text-brand hover:underline">hello@sparebay.app</a>.
+          <a href="mailto:hello@shriway.app" className="font-bold text-brand hover:underline">hello@shriway.app</a>.
         </p>
       </section>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -54,7 +54,7 @@ export function HelpPanel() {
             Contact support
           </Link>
           <Link href="/how-it-works" className="rounded-lg border border-line px-4 py-2 text-sm font-bold transition hover:border-brand/50">
-            How SpareBay works
+            How Shriway works
           </Link>
         </div>
       </section>

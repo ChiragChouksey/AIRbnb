@@ -8,7 +8,7 @@ const display = Bricolage_Grotesque({
 });
 
 export const metadata: Metadata = {
-  title: "SpareBay — Share Your Parking Space",
+  title: "Shriway — Share Your Parking Space",
   description:
     "Unlock unused parking spaces. Discover convenient parking. Turn empty spots into opportunities.",
 };

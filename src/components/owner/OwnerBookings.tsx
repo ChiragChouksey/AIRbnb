@@ -83,7 +83,7 @@ function OwnerBookingsLive() {
                   <dl className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-xs sm:grid-cols-3">
                     <div><dt className="text-ink/60">Customer paid</dt><dd className="font-bold">₹{b.subtotal}</dd></div>
                     <div><dt className="text-ink/60">Your allocation (80%)</dt><dd className="font-extrabold text-free">₹{b.ownerPayout}</dd></div>
-                    <div><dt className="text-ink/60">SpareBay (20%)</dt><dd className="font-bold">₹{b.platformRevenue}</dd></div>
+                    <div><dt className="text-ink/60">Shriway (20%)</dt><dd className="font-bold">₹{b.platformRevenue}</dd></div>
                     <div><dt className="text-ink/60">Loyalty discount</dt><dd className="font-bold">−₹{b.loyaltyDiscount}</dd></div>
                     <div><dt className="text-ink/60">Payment</dt><dd className="font-bold capitalize">{b.paymentStatus ?? "pending"}</dd></div>
                     <div><dt className="text-ink/60">Txn ID</dt><dd className="font-mono font-bold">{b.razorpayPaymentId ?? "—"}</dd></div>

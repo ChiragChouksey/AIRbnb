@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
-export const metadata: Metadata = { title: "Terms of Service — SpareBay" };
+export const metadata: Metadata = { title: "Terms of Service — Shriway" };
 
 export default function TermsPage() {
   return (
@@ -14,7 +14,7 @@ export default function TermsPage() {
         <div className="prose-invert mt-10 space-y-6 text-sm leading-relaxed text-ink-soft">
           <section>
             <h2 className="text-lg font-bold text-ink">1. The Service</h2>
-            <p>SpareBay is a marketplace that connects drivers seeking parking with owners of underutilised parking spaces. We facilitate bookings and payments; we do not own, operate, or control the listed parking spaces.</p>
+            <p>Shriway is a marketplace that connects drivers seeking parking with owners of underutilised parking spaces. We facilitate bookings and payments; we do not own, operate, or control the listed parking spaces.</p>
           </section>
           <section>
             <h2 className="text-lg font-bold text-ink">2. Accounts</h2>
@@ -22,7 +22,7 @@ export default function TermsPage() {
           </section>
           <section>
             <h2 className="text-lg font-bold text-ink">3. Bookings and Payments</h2>
-            <p>All bookings are subject to availability. Prices, discounts and fees are calculated server-side. Payments are processed by Razorpay; SpareBay never stores card, UPI, or banking credentials. Cancellation and refund terms are shown at the time of booking.</p>
+            <p>All bookings are subject to availability. Prices, discounts and fees are calculated server-side. Payments are processed by Razorpay; Shriway never stores card, UPI, or banking credentials. Cancellation and refund terms are shown at the time of booking.</p>
           </section>
           <section>
             <h2 className="text-lg font-bold text-ink">4. Owners</h2>
@@ -34,11 +34,11 @@ export default function TermsPage() {
           </section>
           <section>
             <h2 className="text-lg font-bold text-ink">6. Liability</h2>
-            <p>SpareBay is provided &quot;as is&quot;. To the maximum extent permitted by law, we are not liable for indirect or consequential damages arising from use of the marketplace.</p>
+            <p>Shriway is provided &quot;as is&quot;. To the maximum extent permitted by law, we are not liable for indirect or consequential damages arising from use of the marketplace.</p>
           </section>
           <section>
             <h2 className="text-lg font-bold text-ink">7. Changes</h2>
-            <p>We may update these terms from time to time. Continued use of SpareBay after changes constitutes acceptance.</p>
+            <p>We may update these terms from time to time. Continued use of Shriway after changes constitutes acceptance.</p>
           </section>
         </div>
       </main>

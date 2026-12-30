@@ -1,7 +1,7 @@
 import { DriverShell } from "@/components/shell/AppShell";
 import { DriverOverview } from "@/components/driver/DriverOverview";
 
-export const metadata = { title: "Driver dashboard — SpareBay" };
+export const metadata = { title: "Driver dashboard — Shriway" };
 
 export default function Page() {
   return (

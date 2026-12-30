@@ -51,7 +51,7 @@ export function OwnerSettlements() {
         <div className="border-b border-line p-6 pb-4">
           <h3 className="font-extrabold">Settlement history</h3>
           <p className="text-xs text-ink/60">
-            Allocations become payouts only after the SpareBay team settles them — this is not an automated bank transfer.
+            Allocations become payouts only after the Shriway team settles them — this is not an automated bank transfer.
           </p>
         </div>
         {list.length === 0 ? (

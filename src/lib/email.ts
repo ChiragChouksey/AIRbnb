@@ -7,14 +7,14 @@ import { emailLogs } from "@/db/schema";
  *
  * Env:
  *   RESEND_API_KEY — resend.com API key
- *   EMAIL_FROM     — verified sender, e.g. "SpareBay <bookings@sparebay.in>"
+ *   EMAIL_FROM     — verified sender, e.g. "Shriway <bookings@shriway.in>"
  *
  * Without credentials, emails are logged to the server console and reported
  * as `dev: true` — nothing is silently faked as "sent".
  */
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
-const FROM = process.env.EMAIL_FROM ?? "SpareBay <onboarding@resend.dev>";
+const FROM = process.env.EMAIL_FROM ?? "Shriway <onboarding@resend.dev>";
 
 export interface SendResult {
   sent: boolean;
@@ -72,10 +72,10 @@ export async function sendEmail(opts: {
 
 const wrap = (title: string, body: string) => `
 <div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;padding:32px;background:#0b1220;color:#e8ecf4;border-radius:16px">
-  <div style="font-size:22px;font-weight:800">Spare<span style="color:#f59e0b">Bay</span></div>
+  <div style="font-size:22px;font-weight:800">Shri<span style="color:#f59e0b">way</span></div>
   <h1 style="font-size:18px;margin:20px 0 8px">${title}</h1>
   <div style="font-size:14px;line-height:1.6;color:#aab4c8">${body}</div>
-  <p style="margin-top:28px;font-size:11px;color:#5b6b85">SpareBay · parking, simplified. Demo environment until launch.</p>
+  <p style="margin-top:28px;font-size:11px;color:#5b6b85">Shriway · parking, simplified. Demo environment until launch.</p>
 </div>`;
 
 export const emails = {
@@ -84,10 +84,10 @@ export const emails = {
       to: email,
       template: "otp",
       userId,
-      subject: `${otp} is your SpareBay verification code`,
+      subject: `${otp} is your Shriway verification code`,
       html: wrap(
         "Verify your email",
-        `<p>Your SpareBay verification code is:</p>
+        `<p>Your Shriway verification code is:</p>
          <p style="font-size:32px;font-weight:800;letter-spacing:8px;color:#f59e0b">${otp}</p>
          <p>It expires in 5 minutes. If you didn't request this, ignore this email.</p>`
       ),
@@ -98,7 +98,7 @@ export const emails = {
       to: email,
       template: "welcome",
       userId,
-      subject: "Welcome to SpareBay",
+      subject: "Welcome to Shriway",
       html: wrap(
         `Welcome, ${name || "driver"}!`,
         `<p>Your account is ready. Book parking by the hour, earn loyalty discounts on every 4th–5th and 9th–10th trip, and unlock gift vouchers as you go.</p>`

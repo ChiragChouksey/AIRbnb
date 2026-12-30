@@ -5,9 +5,9 @@ export function Footer() {
     <footer className="border-t border-ink/10 px-6 py-10 md:px-[6vw]">
       <div className="flex flex-col items-center justify-between gap-4 text-sm text-ink/70 sm:flex-row">
         <p className="font-extrabold text-ink">
-          Spare<span className="text-brand">Bay</span>
+          Shri<span className="text-brand">way</span>
         </p>
-        <p>© 2026 SpareBay — demo build. No real payments or bookings.</p>
+        <p>© 2026 Shriway — demo build. No real payments or bookings.</p>
         <div className="flex gap-5">
           <Link href="/how-it-works" className="hover:text-ink">How it works</Link>
           <Link href="/explore" className="hover:text-ink">Marketplace</Link>

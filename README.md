@@ -1,4 +1,4 @@
-# SpareBay
+# Shriway
 
 Parking-space sharing marketplace — cinematic 3D city hero, driver marketplace,
 owner dashboard, driver dashboard, booking-count loyalty discounts (80/20
@@ -91,7 +91,7 @@ cp .env.example .env.local   # fill in values
    commission ledger entry, milestone voucher issuance (PK-deduped),
    notifications + voucher email.
 4. Pricing: owner charge + 25% markup = gross → loyalty discount → customer
-   pays → **80% owner / 20% SpareBay** split of the collected amount.
+   pays → **80% owner / 20% Shriway** split of the collected amount.
 5. Owner payouts are NOT automatic — admin scans `/api/admin/settlements`
    for eligible bookings and tracks pending → processing → settled with
    bank references in `/admin`.

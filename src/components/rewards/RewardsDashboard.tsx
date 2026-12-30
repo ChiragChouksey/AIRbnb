@@ -121,7 +121,7 @@ function RewardsDashboardLive() {
       <div className="mx-auto max-w-5xl">
         <header className="flex flex-wrap items-center gap-4">
           <Link href="/" className="text-xl font-extrabold tracking-tight">
-            Spare<span className="text-brand">Bay</span>
+            Shri<span className="text-brand">way</span>
           </Link>
           <span className="rounded-full bg-free/15 px-3 py-1 text-xs font-extrabold tracking-wide text-free uppercase">
             Rewards · live
@@ -133,7 +133,7 @@ function RewardsDashboardLive() {
           </div>
         </header>
 
-        <h1 className="mt-8 text-3xl font-extrabold tracking-tight md:text-4xl">SpareBay Rewards</h1>
+        <h1 className="mt-8 text-3xl font-extrabold tracking-tight md:text-4xl">Shriway Rewards</h1>
         <p className="mt-2 text-ink/70">
           Loyalty discounts and milestone gift vouchers — counted from your real completed bookings.
         </p>
@@ -352,7 +352,7 @@ function RewardsDashboardDemo() {
       <div className="mx-auto max-w-5xl">
         <header className="flex flex-wrap items-center gap-4">
           <Link href="/" className="text-xl font-extrabold tracking-tight">
-            Spare<span className="text-brand">Bay</span>
+            Shri<span className="text-brand">way</span>
           </Link>
           <span className="rounded-full bg-brand/10 px-3 py-1 text-xs font-extrabold tracking-wide text-brand uppercase">
             Rewards · demo
@@ -368,7 +368,7 @@ function RewardsDashboardDemo() {
         </header>
 
         <h1 className="mt-8 text-3xl font-extrabold tracking-tight md:text-4xl">
-          SpareBay Rewards
+          Shriway Rewards
         </h1>
         <p className="mt-2 text-ink/70">
           Loyalty discounts and milestone gift vouchers for repeat drivers.

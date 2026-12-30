@@ -32,7 +32,7 @@ export function Navbar() {
       <nav className="fixed inset-x-0 top-0 z-50 border-b border-ink/10 bg-bg/85 shadow-sm backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-5 md:px-8">
           <Link href="/" className="text-xl font-extrabold tracking-tight">
-            Spare<span className="text-brand">Bay</span>
+            Shri<span className="text-brand">way</span>
           </Link>
 
           <div className="hidden items-center gap-1 lg:flex">

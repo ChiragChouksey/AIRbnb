@@ -56,7 +56,7 @@ export function BookingRow({
             <div><dt className="text-ink/60">Loyalty discount</dt><dd className="font-bold text-brand">−₹{b.loyaltyDiscount}</dd></div>
             <div><dt className="text-ink/60">You paid</dt><dd className="font-extrabold">₹{b.subtotal}</dd></div>
             <div><dt className="text-ink/60">Owner allocation (80%)</dt><dd className="font-bold">₹{b.ownerPayout}</dd></div>
-            <div><dt className="text-ink/60">SpareBay (20%)</dt><dd className="font-bold">₹{b.platformRevenue}</dd></div>
+            <div><dt className="text-ink/60">Shriway (20%)</dt><dd className="font-bold">₹{b.platformRevenue}</dd></div>
             <div><dt className="text-ink/60">Payment</dt><dd className="font-bold capitalize">{b.paymentStatus ?? "—"}{b.paymentMethod ? ` · ${b.paymentMethod}` : ""}</dd></div>
             <div><dt className="text-ink/60">Txn ID</dt><dd className="font-mono font-bold">{b.razorpayPaymentId ?? "—"}</dd></div>
             <div><dt className="text-ink/60">Payout status</dt><dd className="font-bold capitalize">{b.settlementStatus ?? "—"}</dd></div>
@@ -90,7 +90,7 @@ export function ReceiptModal({ booking: b, profile, onClose }: { booking: Displa
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-night/70 p-4 backdrop-blur-sm" onClick={onClose}>
       <div id="sb-receipt" className="w-full max-w-md rounded-2xl border border-line bg-card p-6 shadow-card" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
-          <p className="text-lg font-extrabold">Spare<span className="text-brand">Bay</span></p>
+          <p className="text-lg font-extrabold">Shri<span className="text-brand">way</span></p>
           <button onClick={onClose} className="text-ink/60 hover:text-ink">✕</button>
         </div>
         <p className="mt-1 text-xs text-ink/60">Booking receipt · #{ref}</p>
@@ -103,7 +103,7 @@ export function ReceiptModal({ booking: b, profile, onClose }: { booking: Displa
           {b.loyaltyDiscount > 0 && <div className="flex justify-between text-brand"><dt>Loyalty discount</dt><dd>−₹{b.loyaltyDiscount}</dd></div>}
           <div className="flex justify-between border-t border-line pt-2 text-base font-extrabold"><dt>Total paid</dt><dd>₹{b.subtotal}</dd></div>
           <div className="flex justify-between text-xs text-ink/60"><dt>Owner allocation (80%)</dt><dd>₹{b.ownerPayout}</dd></div>
-          <div className="flex justify-between text-xs text-ink/60"><dt>SpareBay allocation (20%)</dt><dd>₹{b.platformRevenue}</dd></div>
+          <div className="flex justify-between text-xs text-ink/60"><dt>Shriway allocation (20%)</dt><dd>₹{b.platformRevenue}</dd></div>
           <div className="flex justify-between text-xs text-ink/60"><dt>Payment</dt><dd className="capitalize">{b.paymentStatus ?? "sandbox"}{b.razorpayPaymentId ? ` · ${b.razorpayPaymentId}` : ""}</dd></div>
           <div className="flex justify-between text-xs text-ink/60"><dt>Booked</dt><dd>{fmtDateTime(b.createdAt)}</dd></div>
         </dl>

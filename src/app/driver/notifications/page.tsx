@@ -1,7 +1,7 @@
 import { DriverShell } from "@/components/shell/AppShell";
 import { NotificationsPanel } from "@/components/account/NotificationsPanel";
 
-export const metadata = { title: "Notifications — SpareBay" };
+export const metadata = { title: "Notifications — Shriway" };
 
 export default function Page() {
   return (

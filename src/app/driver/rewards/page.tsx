@@ -1,7 +1,7 @@
 import { DriverShell } from "@/components/shell/AppShell";
 import { RewardsDashboard } from "@/components/rewards/RewardsDashboard";
 
-export const metadata = { title: "Rewards — SpareBay" };
+export const metadata = { title: "Rewards — Shriway" };
 
 export default function Page() {
   return (

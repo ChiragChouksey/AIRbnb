@@ -4,7 +4,7 @@
  * `platform_config` table; never hardcode rates in components.
  */
 export const PRICING_CONFIG = {
-  /** SpareBay markup on the owner's base parking charge (customer-facing uplift) */
+  /** Shriway markup on the owner's base parking charge (customer-facing uplift) */
   markupRate: 0.25,
   currency: "INR",
 } as const;
@@ -17,7 +17,7 @@ export interface PriceBreakdown {
   hours: number;
   /** Owner's base parking charge (pre-markup) */
   ownerCharge: number;
-  /** SpareBay platform markup added on top of owner charge */
+  /** Shriway platform markup added on top of owner charge */
   markup: number;
   /** Customer-facing price before loyalty discount */
   grossCustomerPrice: number;
@@ -27,7 +27,7 @@ export interface PriceBreakdown {
   customerPays: number;
   /** Owner allocation — 80% of the amount actually collected */
   ownerPayout: number;
-  /** SpareBay allocation — 20% of the amount actually collected */
+  /** Shriway allocation — 20% of the amount actually collected */
   platformRevenue: number;
   /** Discount rate applied (0–1) for display */
   discountRate: number;

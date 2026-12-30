@@ -38,7 +38,7 @@ function LoginPrompt() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-bg px-5">
       <div className="max-w-md rounded-3xl border border-line bg-card p-10 text-center shadow-card">
-        <h1 className="text-2xl font-extrabold">Your SpareBay account</h1>
+        <h1 className="text-2xl font-extrabold">Your Shriway account</h1>
         <p className="mt-2 text-sm text-ink/60">Sign in to see bookings, payments and loyalty progress.</p>
         <Link href="/login" className="mt-6 inline-block rounded-xl bg-brand px-6 py-3 text-sm font-extrabold text-card transition hover:brightness-110">
           Sign in
@@ -119,7 +119,7 @@ function DriverDashboardLive() {
     <main className="min-h-screen bg-bg px-5 py-8 md:px-10">
       <div className="mx-auto max-w-5xl">
         <header className="flex flex-wrap items-center gap-4">
-          <Link href="/" className="text-xl font-extrabold tracking-tight">Spare<span className="text-brand">Bay</span></Link>
+          <Link href="/" className="text-xl font-extrabold tracking-tight">Shri<span className="text-brand">way</span></Link>
           <span className="rounded-full bg-free/15 px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-free">Driver dashboard · live</span>
           <div className="ml-auto flex gap-2">
             <Link href="/rewards" className="rounded-lg border border-line bg-card px-4 py-2 text-sm font-bold transition hover:border-brand/50">Rewards</Link>
@@ -253,7 +253,7 @@ function BookingRow({ b, open, onToggle, onReceipt }: { b: DisplayBooking; open:
             <div><dt className="text-ink/60">Loyalty discount</dt><dd className="font-bold text-brand">−₹{b.loyaltyDiscount}</dd></div>
             <div><dt className="text-ink/60">You paid</dt><dd className="font-extrabold">₹{b.subtotal}</dd></div>
             <div><dt className="text-ink/60">Owner allocation (80%)</dt><dd className="font-bold">₹{b.ownerPayout}</dd></div>
-            <div><dt className="text-ink/60">SpareBay (20%)</dt><dd className="font-bold">₹{b.platformRevenue}</dd></div>
+            <div><dt className="text-ink/60">Shriway (20%)</dt><dd className="font-bold">₹{b.platformRevenue}</dd></div>
             <div><dt className="text-ink/60">Payment</dt><dd className="font-bold capitalize">{b.paymentStatus ?? "—"}{b.paymentMethod ? ` · ${b.paymentMethod}` : ""}</dd></div>
             <div><dt className="text-ink/60">Txn ID</dt><dd className="font-mono font-bold">{b.razorpayPaymentId ?? "—"}</dd></div>
             <div><dt className="text-ink/60">Payout status</dt><dd className="font-bold capitalize">{b.settlementStatus ?? "—"}</dd></div>
@@ -273,7 +273,7 @@ function ReceiptModal({ booking: b, profile, onClose }: { booking: DisplayBookin
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-night/70 p-4 backdrop-blur-sm" onClick={onClose}>
       <div id="sb-receipt" className="w-full max-w-md rounded-2xl border border-line bg-card p-6 shadow-card" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
-          <p className="text-lg font-extrabold">Spare<span className="text-brand">Bay</span></p>
+          <p className="text-lg font-extrabold">Shri<span className="text-brand">way</span></p>
           <button onClick={onClose} className="text-ink/60 hover:text-ink">✕</button>
         </div>
         <p className="mt-1 text-xs text-ink/60">Booking receipt · #{ref}</p>
@@ -286,7 +286,7 @@ function ReceiptModal({ booking: b, profile, onClose }: { booking: DisplayBookin
           {b.loyaltyDiscount > 0 && <div className="flex justify-between text-brand"><dt>Loyalty discount</dt><dd>−₹{b.loyaltyDiscount}</dd></div>}
           <div className="flex justify-between border-t border-line pt-2 text-base font-extrabold"><dt>Total paid</dt><dd>₹{b.subtotal}</dd></div>
           <div className="flex justify-between text-xs text-ink/60"><dt>Owner allocation (80%)</dt><dd>₹{b.ownerPayout}</dd></div>
-          <div className="flex justify-between text-xs text-ink/60"><dt>SpareBay allocation (20%)</dt><dd>₹{b.platformRevenue}</dd></div>
+          <div className="flex justify-between text-xs text-ink/60"><dt>Shriway allocation (20%)</dt><dd>₹{b.platformRevenue}</dd></div>
           <div className="flex justify-between text-xs text-ink/60"><dt>Payment</dt><dd className="capitalize">{b.paymentStatus ?? "sandbox"}{b.razorpayPaymentId ? ` · ${b.razorpayPaymentId}` : ""}</dd></div>
         </dl>
         <div className="mt-5 flex gap-2">
@@ -308,7 +308,7 @@ function DriverDashboardDemo() {
     <main className="min-h-screen bg-bg px-5 py-8 md:px-10">
       <div className="mx-auto max-w-5xl">
         <header className="flex items-center gap-4">
-          <Link href="/" className="text-xl font-extrabold tracking-tight">Spare<span className="text-brand">Bay</span></Link>
+          <Link href="/" className="text-xl font-extrabold tracking-tight">Shri<span className="text-brand">way</span></Link>
           <span className="rounded-full bg-amber-500/15 px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-amber-600">Demo mode</span>
           <Link href="/login" className="ml-auto rounded-lg bg-brand px-4 py-2 text-sm font-extrabold text-card">Sign in</Link>
         </header>

@@ -49,7 +49,7 @@ export default function Home() {
       >
         <div className="text-center">
           <p className="text-5xl font-extrabold tracking-tight">
-            Spare<span className="text-brand">Bay</span>
+            Shri<span className="text-brand">way</span>
           </p>
           <p className="mt-2 text-xs font-bold tracking-[0.3em] text-ink/70 uppercase">
             Parking, peer-to-peer

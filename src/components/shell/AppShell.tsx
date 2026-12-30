@@ -99,7 +99,7 @@ export function AppShell({
   const sidebar = (
     <div className="flex h-full flex-col">
       <Link href="/" className="flex items-center gap-2 px-5 pt-6 pb-4 text-xl font-extrabold tracking-tight">
-        Spare<span className="text-brand">Bay</span>
+        Shri<span className="text-brand">way</span>
       </Link>
       <nav className="flex-1 space-y-1 overflow-y-auto px-3">
         {nav.map((item) => {
@@ -171,7 +171,7 @@ export function AppShell({
           ☰
         </button>
         <Link href="/" className="text-lg font-extrabold tracking-tight">
-          Spare<span className="text-brand">Bay</span>
+          Shri<span className="text-brand">way</span>
         </Link>
         <span className="ml-auto rounded-full bg-ink/10 px-2.5 py-1 text-[10px] font-extrabold tracking-wide uppercase">
           {mode} {live ? "" : "· demo"}

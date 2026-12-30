@@ -34,7 +34,7 @@ export function DriverPayments() {
   return (
     <div className="mx-auto max-w-4xl space-y-5">
       <p className="text-sm text-ink/60">
-        Every charge is processed by Razorpay — card, UPI and net-banking details never touch SpareBay servers.
+        Every charge is processed by Razorpay — card, UPI and net-banking details never touch Shriway servers.
       </p>
       {paid.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-card/60 p-10 text-center">

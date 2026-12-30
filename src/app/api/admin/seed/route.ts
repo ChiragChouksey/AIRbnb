@@ -19,10 +19,10 @@ export async function POST(request: Request) {
 
   const db = getDb();
   // demo owner account (auth user id "seed-owner" — create via sign-up if needed)
-  let [owner] = await db.select().from(userTable).where(eq(userTable.email, "owner@sparebay.demo")).limit(1);
+  let [owner] = await db.select().from(userTable).where(eq(userTable.email, "owner@shriway.demo")).limit(1);
   if (!owner) {
     const id = `seed-owner-${Date.now().toString(36)}`;
-    await db.insert(userTable).values({ id, name: "Demo Owner", email: "owner@sparebay.demo", emailVerified: true }).onConflictDoNothing();
+    await db.insert(userTable).values({ id, name: "Demo Owner", email: "owner@shriway.demo", emailVerified: true }).onConflictDoNothing();
     [owner] = await db.select().from(userTable).where(eq(userTable.id, id)).limit(1);
   }
   await db.insert(profiles).values({ userId: owner.id, role: "owner", fullName: "Demo Owner" }).onConflictDoNothing();

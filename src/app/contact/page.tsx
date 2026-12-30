@@ -2,12 +2,12 @@ import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
-export const metadata = { title: "Contact — SpareBay" };
+export const metadata = { title: "Contact — Shriway" };
 
 const CHANNELS = [
-  { title: "General support", body: "Questions about bookings, payments or your account.", contact: "hello@sparebay.app" },
-  { title: "Owner partnerships", body: "Listing programmes, bulk spaces and property managers.", contact: "owners@sparebay.app" },
-  { title: "Trust & safety", body: "Report a listing, dispute or safety concern — we review every report.", contact: "trust@sparebay.app" },
+  { title: "General support", body: "Questions about bookings, payments or your account.", contact: "hello@shriway.app" },
+  { title: "Owner partnerships", body: "Listing programmes, bulk spaces and property managers.", contact: "owners@shriway.app" },
+  { title: "Trust & safety", body: "Report a listing, dispute or safety concern — we review every report.", contact: "trust@shriway.app" },
 ];
 
 export default function ContactPage() {

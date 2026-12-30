@@ -162,7 +162,7 @@ export function ListSpace({ mk }: { mk: Marketplace }) {
           <SectionHeading
             eyebrow="For owners"
             title="Turn an empty spot into income."
-            subtitle="List your driveway, garage, or lot in minutes. Set your rate, availability and hours — drivers book instantly, you earn after each completed trip. SpareBay adds a transparent 25% platform markup on your base price, shown upfront on every booking."
+            subtitle="List your driveway, garage, or lot in minutes. Set your rate, availability and hours — drivers book instantly, you earn after each completed trip. Shriway adds a transparent 25% platform markup on your base price, shown upfront on every booking."
           />
           <ul className="mt-8 space-y-4">
             {[

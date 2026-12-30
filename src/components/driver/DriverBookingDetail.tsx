@@ -90,13 +90,13 @@ export function DriverBookingDetail() {
         <div className="mt-6 rounded-xl bg-bg p-5">
           <dl className="space-y-1.5 text-sm">
             <div className="flex justify-between"><dt className="text-ink/60">Owner charge</dt><dd className="font-semibold">₹{booking.ownerCharge}</dd></div>
-            <div className="flex justify-between text-ink/60"><dt>SpareBay platform markup</dt><dd>₹{booking.markup}</dd></div>
+            <div className="flex justify-between text-ink/60"><dt>Shriway platform markup</dt><dd>₹{booking.markup}</dd></div>
             {booking.loyaltyDiscount > 0 && (
               <div className="flex justify-between font-semibold text-free"><dt>Loyalty discount</dt><dd>−₹{booking.loyaltyDiscount}</dd></div>
             )}
             <div className="flex justify-between border-t border-line pt-1.5 font-extrabold"><dt>You paid</dt><dd className="text-brand">₹{booking.subtotal}</dd></div>
             <div className="flex justify-between text-xs text-ink/70"><dt>Owner allocation (80%)</dt><dd>₹{booking.ownerPayout}</dd></div>
-            <div className="flex justify-between text-[11px] text-ink/60"><dt>SpareBay allocation (20%)</dt><dd>₹{booking.platformRevenue}</dd></div>
+            <div className="flex justify-between text-[11px] text-ink/60"><dt>Shriway allocation (20%)</dt><dd>₹{booking.platformRevenue}</dd></div>
             <div className="flex justify-between text-xs text-ink/60"><dt>Payment method</dt><dd className="capitalize">{booking.paymentMethod ?? "—"}</dd></div>
             <div className="flex justify-between text-xs text-ink/60"><dt>Payout status</dt><dd className="capitalize">{booking.settlementStatus ?? "accrued"}</dd></div>
           </dl>

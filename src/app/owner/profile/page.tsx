@@ -1,7 +1,7 @@
 import { OwnerShell } from "@/components/shell/AppShell";
 import { ProfilePanel } from "@/components/account/ProfilePanel";
 
-export const metadata = { title: "Profile — SpareBay" };
+export const metadata = { title: "Profile — Shriway" };
 
 export default function Page() {
   return (

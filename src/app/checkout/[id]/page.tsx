@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { CheckoutClient } from "@/components/checkout/CheckoutClient";
 
-export const metadata = { title: "Checkout — SpareBay" };
+export const metadata = { title: "Checkout — Shriway" };
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   return (

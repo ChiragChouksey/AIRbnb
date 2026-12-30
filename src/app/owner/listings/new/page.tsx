@@ -1,7 +1,7 @@
 import { OwnerShell } from "@/components/shell/AppShell";
 import { OwnerListingForm } from "@/components/owner/OwnerListingForm";
 
-export const metadata = { title: "Add parking space — SpareBay" };
+export const metadata = { title: "Add parking space — Shriway" };
 
 export default function Page() {
   return (

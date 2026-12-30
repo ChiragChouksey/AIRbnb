@@ -48,7 +48,7 @@ export async function openRazorpayCheckout(opts: {
       order_id: opts.orderId,
       amount: opts.amountPaise,
       currency: opts.currency ?? "INR",
-      name: opts.name ?? "SpareBay",
+      name: opts.name ?? "Shriway",
       description: opts.description ?? "Parking booking",
       prefill: { email: opts.email },
       theme: { color: "#f59e0b" },

@@ -113,7 +113,7 @@ export default function LoginPage() {
     <main className="flex min-h-screen items-center justify-center bg-bg px-5">
       <div className="w-full max-w-md">
         <Link href="/" className="text-2xl font-extrabold tracking-tight">
-          Spare<span className="text-brand">Bay</span>
+          Shri<span className="text-brand">way</span>
         </Link>
         <div className="mt-8 rounded-3xl border border-line bg-card p-8 shadow-lift">
           <h1 className="text-2xl font-extrabold">

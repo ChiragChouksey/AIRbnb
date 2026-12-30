@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { OwnerShell } from "@/components/shell/AppShell";
 import { OwnerOverview } from "@/components/owner/OwnerOverview";
 
-export const metadata = { title: "Owner dashboard — SpareBay" };
+export const metadata = { title: "Owner dashboard — Shriway" };
 
 export default function Page() {
   return (

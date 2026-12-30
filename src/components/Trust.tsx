@@ -46,7 +46,7 @@ export function Trust() {
       <SectionHeading
         eyebrow="Trust & transparency"
         title="Built for trust, designed for the city."
-        subtitle="Here's exactly what SpareBay does today in this demo — and what's on the launch roadmap."
+        subtitle="Here's exactly what Shriway does today in this demo — and what's on the launch roadmap."
       />
       <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {ITEMS.map((it, i) => (

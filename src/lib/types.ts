@@ -76,13 +76,13 @@ export interface Booking extends BookingDraft {
   subtotal: number;
   /** Owner's base parking charge (pre-markup) */
   ownerCharge: number;
-  /** SpareBay platform markup (customer-facing uplift) */
+  /** Shriway platform markup (customer-facing uplift) */
   markup: number;
   /** Loyalty discount applied to the customer-facing price */
   loyaltyDiscount: number;
   /** Owner allocation — 80% of the amount actually collected */
   ownerPayout: number;
-  /** SpareBay allocation — 20% of the amount actually collected */
+  /** Shriway allocation — 20% of the amount actually collected */
   platformRevenue: number;
   /** Loyalty cycle position this booking was made at (1-based) */
   cyclePosition?: number;

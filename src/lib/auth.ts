@@ -18,7 +18,7 @@ import { profiles } from "@/db/schema";
 
 function buildAuth() {
   return betterAuth({
-      appName: "SpareBay",
+      appName: "Shriway",
       secret: process.env.BETTER_AUTH_SECRET,
       baseURL: process.env.BETTER_AUTH_URL,
       database: drizzleAdapter(getDb(), {
